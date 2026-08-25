@@ -1,0 +1,892 @@
+<title>토스 150 트레이닝 콘솔</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap">
+
+<style>
+:root{
+  --ground:#EEF1F1; --surface:#FFFFFF; --surface-2:#F6F8F8; --surface-3:#E7ECEC;
+  --ink:#0F1A1B; --ink-2:#3D4C4E; --muted:#6B7B7D;
+  --line:#D6DEDE; --line-2:#C0CCCC;
+  --accent:#0B6E6C; --accent-ink:#FFFFFF; --accent-soft:#DBEBEA;
+  --signal:#C8431F; --signal-soft:#F9E4DC;
+  --ok:#2E7D4F; --ok-soft:#DEEFE4;
+  --shadow:0 1px 2px rgba(15,26,27,.06), 0 8px 24px -16px rgba(15,26,27,.28);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0A1113; --surface:#111B1D; --surface-2:#162225; --surface-3:#1D2B2D;
+    --ink:#E4EDEC; --ink-2:#B4C4C4; --muted:#7E9294;
+    --line:#233130; --line-2:#31433F;
+    --accent:#45BDB3; --accent-ink:#06201F; --accent-soft:#0F2F2D;
+    --signal:#FF8355; --signal-soft:#33190F;
+    --ok:#58C489; --ok-soft:#0E2A1C;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0A1113; --surface:#111B1D; --surface-2:#162225; --surface-3:#1D2B2D;
+  --ink:#E4EDEC; --ink-2:#B4C4C4; --muted:#7E9294;
+  --line:#233130; --line-2:#31433F;
+  --accent:#45BDB3; --accent-ink:#06201F; --accent-soft:#0F2F2D;
+  --signal:#FF8355; --signal-soft:#33190F;
+  --ok:#58C489; --ok-soft:#0E2A1C;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  font-weight:400; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:"IBM Plex Mono","SFMono-Regular",Consolas,monospace}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 96px}
+
+/* ─── console header ─── */
+.console{
+  border-bottom:1px solid var(--line);
+  background:var(--surface);
+}
+.console-in{max-width:1080px;margin:0 auto;padding:22px 20px 0}
+.brandrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 28px;justify-content:space-between}
+.brand h1{
+  margin:0; font-size:clamp(1.45rem,3.4vw,2rem); font-weight:700;
+  letter-spacing:-.02em; text-wrap:balance; line-height:1.2;
+}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:.86rem}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace; font-size:.68rem; font-weight:500;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--accent);
+  display:block; margin-bottom:8px;
+}
+.readout{display:flex;gap:0;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--surface-2)}
+.cell{padding:9px 15px;border-right:1px solid var(--line);min-width:74px}
+.cell:last-child{border-right:0}
+.cell .k{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);display:block}
+.cell .v{font-family:"IBM Plex Mono",monospace;font-size:1.12rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.35;display:block}
+.cell .v.hi{color:var(--accent)}
+
+/* ─── tabs ─── */
+.tabs{display:flex;gap:2px;margin-top:22px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  appearance:none;background:none;border:0;border-bottom:2px solid transparent;
+  font-family:"IBM Plex Sans KR",sans-serif;font-size:.87rem;font-weight:500;
+  color:var(--muted);padding:9px 14px;cursor:pointer;white-space:nowrap;
+  transition:color .15s, border-color .15s;
+}
+.tab:hover{color:var(--ink-2)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:2px}
+
+/* ─── panels ─── */
+.panel{display:none;padding-top:34px}
+.panel.on{display:block}
+.panel > * + *{margin-top:22px}
+
+h2{font-size:1.16rem;font-weight:600;letter-spacing:-.01em;margin:0 0 2px}
+h3{font-size:.95rem;font-weight:600;margin:0 0 8px}
+.sub{color:var(--muted);font-size:.85rem;margin:0}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:4px;
+  padding:22px;box-shadow:var(--shadow);
+}
+.card > * + *{margin-top:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+
+.lab{
+  font-family:"IBM Plex Mono",monospace;font-size:.63rem;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+}
+
+table{width:100%;border-collapse:collapse;font-size:.87rem}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+th{
+  text-align:left;font-family:"IBM Plex Mono",monospace;font-size:.63rem;font-weight:500;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+  padding:0 12px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.pill{
+  display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.66rem;
+  font-weight:500;letter-spacing:.06em;padding:2px 7px;border-radius:2px;
+  background:var(--accent-soft);color:var(--accent);white-space:nowrap;
+}
+.pill.sig{background:var(--signal-soft);color:var(--signal)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+
+/* ─── timer ─── */
+.timer{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center}
+@media(max-width:620px){.timer{grid-template-columns:1fr;gap:22px;justify-items:center;text-align:center}}
+.dial{position:relative;width:186px;height:186px;flex:none}
+.dial svg{transform:rotate(-90deg);display:block}
+.dial .track{stroke:var(--surface-3)}
+.dial .prog{stroke:var(--accent);transition:stroke-dashoffset .1s linear,stroke .3s}
+.dial.resp .prog{stroke:var(--signal)}
+.dial-face{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+}
+.dial-num{
+  font-family:"IBM Plex Mono",monospace;font-size:2.9rem;font-weight:600;
+  font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.03em;
+}
+.dial-ph{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.dial.resp .dial-ph{color:var(--signal)}
+.dial.resp .dial-num{color:var(--signal)}
+
+.rec{display:flex;align-items:center;gap:7px;margin-top:9px;height:16px;opacity:0;transition:opacity .2s}
+.rec.on{opacity:1}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--signal);animation:blink 1.1s steps(1,end) infinite}
+@keyframes blink{50%{opacity:.15}}
+@media (prefers-reduced-motion: reduce){.rec-dot{animation:none}}
+.rec span{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.14em;color:var(--signal)}
+
+.presets{display:flex;flex-wrap:wrap;gap:7px}
+.preset{
+  appearance:none;cursor:pointer;font-family:"IBM Plex Sans KR",sans-serif;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:3px;
+  color:var(--ink-2);font-size:.8rem;padding:7px 11px;line-height:1.3;
+  transition:border-color .15s,color .15s,background .15s;text-align:left;
+}
+.preset:hover{border-color:var(--line-2);color:var(--ink)}
+.preset[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.preset:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.preset .t{font-family:"IBM Plex Mono",monospace;font-size:.68rem;opacity:.75;display:block}
+
+.btn{
+  appearance:none;cursor:pointer;font-family:"IBM Plex Sans KR",sans-serif;
+  border-radius:3px;font-size:.86rem;font-weight:500;padding:10px 20px;
+  border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
+  transition:filter .15s;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.btn.sm{padding:6px 13px;font-size:.79rem}
+.ctl{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:16px}
+
+/* ─── week / day grid ─── */
+.week{border:1px solid var(--line);border-radius:4px;background:var(--surface);overflow:hidden}
+.week + .week{margin-top:11px}
+.week-hd{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:var(--surface-2);border-bottom:1px solid var(--line);flex-wrap:wrap;
+}
+.week-no{
+  font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:600;letter-spacing:.1em;
+  color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:2px;
+}
+.week-goal{font-size:.87rem;font-weight:500;flex:1;min-width:180px}
+.week-tally{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:1px;background:var(--line)}
+.day{
+  background:var(--surface);border:0;text-align:left;cursor:pointer;padding:11px 13px;
+  font-family:"IBM Plex Sans KR",sans-serif;color:var(--ink-2);font-size:.79rem;line-height:1.45;
+  display:flex;gap:9px;align-items:flex-start;transition:background .12s;
+}
+.day:hover{background:var(--surface-2)}
+.day:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.box{
+  flex:none;width:15px;height:15px;border:1.5px solid var(--line-2);border-radius:2px;
+  margin-top:2px;position:relative;transition:background .12s,border-color .12s;
+}
+.day[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.day[aria-pressed="true"] .box::after{
+  content:"";position:absolute;left:4px;top:.5px;width:4px;height:8px;
+  border:solid var(--accent-ink);border-width:0 1.6px 1.6px 0;transform:rotate(43deg);
+}
+.day[aria-pressed="true"] .dtext{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-2)}
+.dnum{font-family:"IBM Plex Mono",monospace;font-size:.63rem;color:var(--muted);display:block;letter-spacing:.08em}
+
+.bar{height:5px;background:var(--surface-3);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+.bar.sig i{background:var(--signal)}
+
+/* ─── template blocks ─── */
+.tpl{border-left:2px solid var(--accent);padding-left:15px}
+.tpl pre{
+  font-family:"IBM Plex Mono",monospace;font-size:.81rem;line-height:1.75;
+  margin:0;white-space:pre-wrap;color:var(--ink-2);
+}
+.tpl b{color:var(--ink);font-weight:600}
+.blank{color:var(--signal);font-weight:600}
+
+.reps{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:13px}
+.reps .n{font-family:"IBM Plex Mono",monospace;font-size:.79rem;font-variant-numeric:tabular-nums;color:var(--muted);min-width:62px}
+.reps .bar{flex:1;min-width:110px}
+
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.pair{background:var(--surface-2);border:1px solid var(--line);border-radius:3px;padding:11px 13px}
+.pair .h{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--accent);letter-spacing:.05em;margin-bottom:5px}
+.pair ul{margin:0;padding-left:16px;font-size:.83rem;line-height:1.7}
+.pair code{font-family:"IBM Plex Mono",monospace;font-size:.83rem}
+
+ul.tight{margin:0;padding-left:18px;font-size:.87rem;line-height:1.75}
+ul.tight li + li{margin-top:5px}
+
+.note{
+  background:var(--accent-soft);border-radius:3px;padding:13px 16px;
+  font-size:.85rem;line-height:1.7;color:var(--ink-2);
+}
+.note strong{color:var(--ink)}
+.note.warn{background:var(--signal-soft)}
+
+.foot{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.79rem;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+</style>
+
+<header class="console">
+  <div class="console-in">
+    <div class="brandrow">
+      <div class="brand">
+        <span class="eyebrow">TOEIC Speaking · 8-week program</span>
+        <h1>토스 150 트레이닝 콘솔</h1>
+        <p>토익 700 · 첫 응시 · 하루 1시간 · 목표 Level 6 상위</p>
+      </div>
+      <div class="readout" role="group" aria-label="진도 요약">
+        <div class="cell"><span class="k">Days</span><span class="v" id="ro-days">0/48</span></div>
+        <div class="cell"><span class="k">Recordings</span><span class="v" id="ro-rec">0</span></div>
+        <div class="cell"><span class="k">Target</span><span class="v hi">150</span></div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="섹션">
+      <button class="tab" role="tab" id="t-timer" aria-controls="p-timer" aria-selected="true">실전 타이머</button>
+      <button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false">8주 플랜</button>
+      <button class="tab" role="tab" id="t-tpl" aria-controls="p-tpl" aria-selected="false">템플릿</button>
+      <button class="tab" role="tab" id="t-pron" aria-controls="p-pron" aria-selected="false">발음 드릴</button>
+      <button class="tab" role="tab" id="t-bank" aria-controls="p-bank" aria-selected="false">Q11 뱅크</button>
+      <button class="tab" role="tab" id="t-diag" aria-controls="p-diag" aria-selected="false">진단</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ══════════ TIMER ══════════ -->
+<section class="panel on" id="p-timer" role="tabpanel" aria-labelledby="t-timer" tabindex="0">
+  <div class="card">
+    <div class="timer">
+      <div class="dial" id="dial">
+        <svg width="186" height="186" viewBox="0 0 186 186" aria-hidden="true">
+          <circle class="track" cx="93" cy="93" r="80" fill="none" stroke-width="8"/>
+          <circle class="prog" id="prog" cx="93" cy="93" r="80" fill="none" stroke-width="8"
+                  stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="0"/>
+        </svg>
+        <div class="dial-face">
+          <div class="dial-num mono" id="clock">45</div>
+          <div class="dial-ph" id="phase">대기</div>
+        </div>
+      </div>
+      <div style="width:100%">
+        <span class="lab">문항 선택</span>
+        <div class="presets" id="presets" style="margin-top:9px"></div>
+        <div class="rec" id="rec"><span class="rec-dot"></span><span>REC · 답변 중</span></div>
+        <div class="ctl">
+          <button class="btn" id="go">시작</button>
+          <button class="btn ghost" id="reset">초기화</button>
+          <button class="btn ghost sm" id="mute" aria-pressed="false">소리 켬</button>
+          <button class="btn ghost sm" id="addrec">녹음 +1</button>
+        </div>
+        <p class="sub" id="hint" style="margin-top:13px"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>답변 중 절대 규칙</h3>
+      <ul class="tight">
+        <li><strong>틀려도 되돌아가지 않는다.</strong> 다시 시작하면 앞부분이 통째로 버려집니다.</li>
+        <li>3초 이상 침묵하지 않는다. 막히면 <code class="mono">Well,</code> <code class="mono">Actually,</code>로 소리를 낸다.</li>
+        <li>주어진 시간의 90% 이상을 채운다. 분량이 곧 내용 전개 점수입니다.</li>
+        <li>답변 중 화면 타이머를 보지 않는다. 시선이 흔들리면 말이 끊깁니다.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>준비 시간 쓰는 법</h3>
+      <div class="scroll"><table>
+        <tr><td style="width:78px"><span class="pill">Q1–2</span></td><td>눈으로 1회 완독 → 모르는 단어 발음 확정 → 끊어 읽을 지점 표시</td></tr>
+        <tr><td><span class="pill">Q3–4</span></td><td>중심 인물 1명 고정 → 배경 2개 선택 → 템플릿 빈칸만 채우기</td></tr>
+        <tr><td><span class="pill">Q8–10</span></td><td>제목·날짜·장소 → 열 구조 → <strong>이상 항목(취소·변경)</strong> 찾기</td></tr>
+        <tr><td><span class="pill sig">Q11</span></td><td><strong>5초 안에</strong> 찬반 결정 → 이유 2개 → 예시 1개씩 → 첫 문장 리허설</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PLAN ══════════ -->
+<section class="panel" id="p-plan" role="tabpanel" aria-labelledby="t-plan" tabindex="0">
+  <div class="card">
+    <h2>8주 진도</h2>
+    <p class="sub">주 6일 · 하루 1시간. 완료한 날을 눌러 체크하세요. 진도는 이 브라우저에 저장됩니다.</p>
+    <div class="bar" style="margin-top:16px"><i id="plan-bar" style="width:0%"></i></div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px">
+      <span class="lab" id="plan-pct">0% 완료</span>
+      <span class="lab" id="plan-left">48일 남음</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>매일 고정 루틴</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>시간</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0–10분</td><td>발음 드릴 + 쉐도잉 — <strong>8주 내내 동일. 생략 금지</strong></td></tr>
+        <tr><td class="num">10–40분</td><td>그날의 파트 집중 훈련</td></tr>
+        <tr><td class="num">40–55분</td><td>실전 조건 녹음 → 다시 듣기 → 셀프 첨삭</td></tr>
+        <tr><td class="num">55–60분</td><td>템플릿 암송 (책 덮고)</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div id="weeks"></div>
+
+  <div class="note warn">
+    <strong>4~5주차에 정체감이 옵니다.</strong> 템플릿은 외웠는데 아직 자동화가 안 돼서
+    “늘긴 느는데 체감이 안 되는” 시기입니다. 여기서 그만두는 사람이 가장 많습니다.
+    처방은 하나뿐입니다 — 0주차 베이스라인 녹음을 다시 듣고, 녹음 개수를 늘리세요.
+  </div>
+</section>
+
+<!-- ══════════ TEMPLATES ══════════ -->
+<section class="panel" id="p-tpl" role="tabpanel" aria-labelledby="t-tpl" tabindex="0">
+  <div class="card">
+    <h2>템플릿 암기 진도</h2>
+    <p class="sub">
+      <strong>눈으로 봐서 아는 것과 입으로 나오는 것은 다릅니다.</strong>
+      책을 덮고 말할 수 있을 때만 1회로 세세요. <span class="blank">주황색</span>은 채워 넣는 빈칸입니다.
+    </p>
+  </div>
+  <div id="tpls"></div>
+</section>
+
+<!-- ══════════ PRONUNCIATION ══════════ -->
+<section class="panel" id="p-pron" role="tabpanel" aria-labelledby="t-pron" tabindex="0">
+  <div class="card">
+    <h2>매일 첫 10분</h2>
+    <p class="sub">발음은 가장 빨리 오르고 전 문항에 영향을 줍니다. 목표는 원어민 발음이 아니라 <strong>명료함</strong>입니다.</p>
+  </div>
+
+  <div class="card">
+    <h3>자음 최소대립쌍 <span class="pill">0–4분</span></h3>
+    <p class="sub">각 쌍을 번갈아 5회씩. 손가락을 입 앞에 대고 바람을 확인하세요.</p>
+    <div class="pairs">
+      <div class="pair">
+        <div class="h">/f/ vs /p/</div>
+        <ul><li><code>fine — pine</code></li><li><code>full — pull</code></li><li><code>coffee — copy</code></li></ul>
+        <p class="sub" style="margin-top:7px">윗니가 아랫입술에 닿아야 합니다.</p>
+      </div>
+      <div class="pair">
+        <div class="h">/v/ vs /b/</div>
+        <ul><li><code>van — ban</code></li><li><code>very — berry</code></li><li><code>service</code></li></ul>
+        <p class="sub" style="margin-top:7px">/f/와 같은 입 모양 + 성대 울림.</p>
+      </div>
+      <div class="pair">
+        <div class="h">/r/ vs /l/</div>
+        <ul><li><code>right — light</code></li><li><code>crowd — cloud</code></li><li><code>collect — correct</code></li></ul>
+        <p class="sub" style="margin-top:7px">/r/은 혀끝이 어디에도 안 닿습니다.</p>
+      </div>
+      <div class="pair">
+        <div class="h">/θ/ vs /ð/</div>
+        <ul><li><code>think, three, month</code></li><li><code>the, this, weather</code></li></ul>
+        <p class="sub" style="margin-top:7px">혀끝이 앞니 사이로 살짝 나옵니다.</p>
+      </div>
+    </div>
+    <p class="mono" style="font-size:.83rem;color:var(--ink-2);margin:0">
+      연습 문장 &nbsp;<span style="color:var(--ink)">I think the coffee service at the library is very correct.</span>
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>어말 자음 · 굴절어미 <span class="pill">4–7분</span></h3>
+    <p class="sub">한국인 감점 1순위. 어말 자음에 <strong>모음을 붙이지 않습니다</strong> — 그 입 모양에서 멈추세요.</p>
+    <div class="grid2">
+      <div>
+        <span class="lab">-ed 발음 3종</span>
+        <div class="scroll"><table style="margin-top:7px">
+          <tr><td class="num"><span class="pill">/t/</span></td><td class="mono">worked, helped, asked, finished</td></tr>
+          <tr><td class="num"><span class="pill">/d/</span></td><td class="mono">called, opened, arrived, used</td></tr>
+          <tr><td class="num"><span class="pill">/ɪd/</span></td><td class="mono">wanted, needed, started</td></tr>
+        </table></div>
+      </div>
+      <div>
+        <span class="lab">-s 발음 3종</span>
+        <div class="scroll"><table style="margin-top:7px">
+          <tr><td class="num"><span class="pill">/s/</span></td><td class="mono">books, maps, works</td></tr>
+          <tr><td class="num"><span class="pill">/z/</span></td><td class="mono">jobs, cars, needs, runs</td></tr>
+          <tr><td class="num"><span class="pill">/ɪz/</span></td><td class="mono">buses, boxes, manages</td></tr>
+        </table></div>
+      </div>
+    </div>
+    <p class="mono" style="font-size:.83rem;color:var(--ink-2);margin:0">
+      연습 문장 &nbsp;<span style="color:var(--ink)">He works at the office and manages three projects.</span>
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>강세 · 리듬 · 연음 <span class="pill">7–10분</span></h3>
+    <div class="grid2">
+      <div>
+        <span class="lab">내용어는 강하게, 기능어는 약하게</span>
+        <p class="mono" style="font-size:.85rem;line-height:2;margin-top:7px">
+          I <b style="color:var(--accent)">think</b> the <b style="color:var(--accent)">meeting</b> will <b style="color:var(--accent)">start</b> at <b style="color:var(--accent)">nine</b>.<br>
+          There are <b style="color:var(--accent)">two reasons</b> for <b style="color:var(--accent)">that</b>.
+        </p>
+      </div>
+      <div>
+        <span class="lab">자주 틀리는 단어 강세</span>
+        <p class="mono" style="font-size:.85rem;line-height:2;margin-top:7px">
+          ho<b style="color:var(--signal)">tel</b> · <b style="color:var(--signal)">of</b>fice · <b style="color:var(--signal)">com</b>fortable<br>
+          infor<b style="color:var(--signal)">ma</b>tion · em<b style="color:var(--signal)">ploy</b>ee · ad<b style="color:var(--signal)">ver</b>tisement
+        </p>
+      </div>
+    </div>
+    <div class="note">
+      <strong>내 발음이 통하는지 확인하는 법.</strong> 스마트폰 키보드를 영어 음성 입력으로 바꾸고
+      지문을 그대로 말해보세요. 인식률 90% 이상이면 채점자도 알아듣습니다.
+      특정 단어가 계속 다르게 인식되면 <strong>그 단어가 내 약점</strong>입니다.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ Q11 BANK ══════════ -->
+<section class="panel" id="p-bank" role="tabpanel" aria-labelledby="t-bank" tabindex="0">
+  <div class="card">
+    <h2>만능 이유 7가지</h2>
+    <p class="sub">
+      아이디어를 시험장에서 만들지 마세요. <strong>이 7개만 외우면</strong> 어떤 주제에도
+      이유 2개를 즉시 조달할 수 있습니다. Q7과 Q11 양쪽에서 씁니다.
+    </p>
+    <div class="scroll"><table style="margin-top:6px">
+      <thead><tr><th style="width:34px">#</th><th style="width:110px">쓰임</th><th>통암기 문장</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>시간·비용 절약</td><td class="mono">It saves a lot of time and money.</td></tr>
+        <tr><td class="num">2</td><td>스트레스 감소</td><td class="mono">It helps people reduce stress and stay healthy.</td></tr>
+        <tr><td class="num">3</td><td>선택지·유연성</td><td class="mono">It gives people more options and flexibility.</td></tr>
+        <tr><td class="num">4</td><td>미래 역량</td><td class="mono">It helps people build useful skills for the future.</td></tr>
+        <tr><td class="num">5</td><td>관계·소통</td><td class="mono">It helps people communicate better with others.</td></tr>
+        <tr><td class="num">6</td><td>효율·생산성</td><td class="mono">It makes the work more efficient and productive.</td></tr>
+        <tr><td class="num">7</td><td>안전·신뢰</td><td class="mono">It is safer and more reliable.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3>조립 시연 — 이유 2개를 꽂으면 60초가 됩니다</h3>
+    <p class="sub" style="margin-bottom:14px">문제 · <em>Do you agree that companies should allow employees to work from home?</em></p>
+    <div class="tpl">
+      <pre>I agree with the idea that companies should allow employees
+to work from home. I have two reasons for this opinion.
+
+First of all, <b>it saves a lot of time and money.</b>          <span class="blank">← 만능 이유 1</span>
+For example, employees don't have to spend two hours
+commuting every day.
+
+Second, <b>it helps people reduce stress and stay healthy.</b>  <span class="blank">← 만능 이유 2</span>
+In my case, I can focus much better in a quiet place.
+
+For these reasons, I believe working from home is a good idea.</pre>
+    </div>
+    <div class="note">
+      만능 이유 문장 + <code class="mono">For example</code> 한 문장이면 <strong>20초</strong>가 채워집니다.
+      이유 2개면 40초, 도입과 마무리 20초를 더하면 정확히 60초입니다.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>8개 범주 — 처음 보는 문제도 여기 속합니다</h3>
+    <div class="scroll"><table>
+      <thead><tr><th style="width:96px">범주</th><th>찬성 근거</th><th>반대 근거</th></tr></thead>
+      <tbody>
+        <tr><td>회사·직장</td><td class="mono">Employees can focus better and feel less stressed.</td><td class="mono">Face-to-face communication is much faster.</td></tr>
+        <tr><td>교육·학습</td><td class="mono">Students can learn at their own pace.</td><td class="mono">They easily lose concentration without a teacher.</td></tr>
+        <tr><td>기술·인터넷</td><td class="mono">It makes daily life much more convenient.</td><td class="mono">A lot of online information is not reliable.</td></tr>
+        <tr><td>쇼핑·소비</td><td class="mono">Online shopping saves time and offers lower prices.</td><td class="mono">You cannot check the quality before buying.</td></tr>
+        <tr><td>여행·여가</td><td class="mono">You can plan everything freely and enjoy your own pace.</td><td class="mono">Planning takes too much time and effort.</td></tr>
+        <tr><td>광고·미디어</td><td class="mono">Ads give useful information about new products.</td><td class="mono">Ads often exaggerate the quality of products.</td></tr>
+        <tr><td>환경·건강</td><td class="mono">It protects the environment for future generations.</td><td class="mono">It costs more money and takes more effort.</td></tr>
+        <tr><td>가족·관계</td><td class="mono">Spending time with family reduces stress.</td><td class="mono">People are too busy with work these days.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>60초가 안 채워질 때</h3>
+      <ul class="tight">
+        <li><strong>예시 추가</strong> — <code class="mono">In my case, ...</code> 가장 자연스러운 증량법</li>
+        <li><strong>반대 입장 인정 후 반박</strong> — <code class="mono">Of course, some people think ___. However, I still believe ___.</code> (약 12초)</li>
+        <li><strong>결론 확장</strong> — <code class="mono">That's why I strongly support this idea.</code> (약 8초)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>예시는 지어내도 됩니다</h3>
+      <p class="sub">토스는 진실 검증 시험이 아닙니다. 검증 불가능하고 문장이 쉬운 <strong>내 경험·친구 이야기</strong>로 만드세요.</p>
+      <p class="mono" style="font-size:.82rem;line-height:1.9;color:var(--ink-2);margin:0">
+        In my case, I save about two hours every day.<br>
+        Actually, one of my friends got a better job because of it.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ DIAGNOSIS ══════════ -->
+<section class="panel" id="p-diag" role="tabpanel" aria-labelledby="t-diag" tabindex="0">
+  <div class="card">
+    <h2>토익 700점이 토스에서 갖는 의미</h2>
+    <p style="font-size:.92rem;margin:0">
+      토익 700점은 <strong>문법과 어휘 “지식”은 이미 150점에 충분하다</strong>는 뜻입니다.
+      막히는 지점은 지식이 아니라 <strong>인출 속도</strong>입니다. 토익은 4지선다에서 고르는 시험이고,
+      토스는 백지에서 만들어내는 시험입니다. 재료는 다 있고 조리 속도만 없는 상태이며,
+      이건 이해로 뚫리지 않고 <strong>소리 내어 반복한 횟수</strong>로만 뚫립니다.
+    </p>
+    <div class="note"><strong>그래서 원칙은 하나입니다 — 눈으로 읽지 않는다. 전부 소리 내어 말하고, 전부 녹음한다.</strong></div>
+  </div>
+
+  <div class="card">
+    <h3>자가 진단한 약점 3가지</h3>
+    <div class="scroll"><table>
+      <thead><tr><th style="width:130px">약점</th><th>진짜 원인</th><th>해결</th><th style="width:64px">시기</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>내용이 안 떠오름</strong></td>
+          <td>아이디어를 그 자리에서 생성하려 함. 한국어로 물어봐도 어렵습니다</td>
+          <td>미리 만들어 외운다 → <strong>만능 이유 7가지</strong> + 8개 범주로 조립</td>
+          <td><span class="pill">6주</span></td>
+        </tr>
+        <tr>
+          <td><strong>문법이 깨짐</strong></td>
+          <td>몰라서가 아니라, 내용 생성에 작업 기억을 다 써서 문법 검사가 밀림</td>
+          <td>문장 뼈대를 통째로 외워 검사 자체를 생략. 3인칭 -s / 관사 / 시제 3개만 집중</td>
+          <td><span class="pill">2–3주</span></td>
+        </tr>
+        <tr>
+          <td><strong>발음·억양·속도</strong></td>
+          <td>—</td>
+          <td><strong>최우선.</strong> Q1–2는 발음만으로 채점되고, 나머지 문항 점수에도 영향</td>
+          <td><span class="pill sig">매일</span></td>
+        </tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>150점을 만드는 점수 배분</h2>
+    <p class="sub">만점을 노리는 게 아니라, <strong>어디서 3점을 확보하고 어디서 2점을 감수할지</strong> 미리 정해둡니다.</p>
+    <div class="scroll"><table style="margin-top:6px">
+      <thead><tr><th>문항</th><th>시간</th><th>배점</th><th>목표</th><th>전략</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill">Q1–2</span> 지문 읽기</td><td class="num">45″ / 45″</td><td class="num">3+3</td><td class="num"><strong>3 / 3</strong></td><td>투자 대비 효율 1위. 발음 교정만으로 만점</td></tr>
+        <tr><td><span class="pill">Q3–4</span> 사진 묘사</td><td class="num">45″ / 30″</td><td class="num">3+3</td><td class="num"><strong>3 / 2</strong></td><td>템플릿 고정 → 30초 침묵 없이 채우기</td></tr>
+        <tr><td><span class="pill">Q5–7</span> 질문 응답</td><td class="num">3″ / 15·30″</td><td class="num">3×3</td><td class="num"><strong>2·2·3</strong></td><td>준비 3초. 반사 신경 훈련</td></tr>
+        <tr><td><span class="pill">Q8–10</span> 자료 응답</td><td class="num">3″ / 15·30″</td><td class="num">3×3</td><td class="num"><strong>2·2·2</strong></td><td>표 읽기 속도가 전부</td></tr>
+        <tr><td><span class="pill sig">Q11</span> 의견 제시</td><td class="num">45″ / 60″</td><td class="num">5</td><td class="num"><strong>3 / 5</strong></td><td>배점 최대. 60초 완주가 우선</td></tr>
+      </tbody>
+    </table></div>
+    <p class="mono" style="font-size:.84rem;margin:0;color:var(--ink-2)">
+      합계 27 / 35 &nbsp;→&nbsp; 27 ÷ 35 × 200 ≈ <b style="color:var(--accent)">154점</b>
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>8주 상승 곡선</h3>
+    <div class="scroll"><table>
+      <thead><tr><th style="width:80px">시점</th><th style="width:130px">예상 점수</th><th>이 구간에서 오르는 이유</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0주</td><td class="num">100–110 <span class="pill">Lv.4–5</span></td><td>준비 없이 본 베이스라인</td></tr>
+        <tr><td class="num">2주</td><td class="num">110–120</td><td>Q1–2 발음 안정 → 확실한 6점 확보</td></tr>
+        <tr><td class="num">4주</td><td class="num">120–130 <span class="pill">Lv.5–6</span></td><td>Q3–7 템플릿 자동화, 침묵 소멸</td></tr>
+        <tr><td class="num">6주</td><td class="num">130–140 <span class="pill">Lv.6</span></td><td>Q8–10 표 읽기 속도 확보</td></tr>
+        <tr><td class="num">8주</td><td class="num"><strong>140–150</strong> <span class="pill ok">Lv.6 상위</span></td><td>Q11 60초 완주 + 전 파트 순환</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>의도적으로 버리는 것</h3>
+      <ul class="tight">
+        <li>고급 어휘·관용표현 — Lv.7 이상에서나 변별력이 생깁니다</li>
+        <li>원어민급 발음 — 목표는 명료함이지 억양 세탁이 아닙니다</li>
+        <li>Q11 만점 집착 — 3~4점 안정이 훨씬 효율적입니다</li>
+        <li>문법책 복습 — 700점이면 이미 압니다. 부족한 건 반복 횟수입니다</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>성공을 가르는 단 하나의 변수</h3>
+      <p style="font-size:.92rem;margin:0">
+        8주간 <strong>녹음한 답변의 총 개수</strong>입니다. 교재를 몇 권 봤는지, 강의를 몇 시간
+        들었는지는 점수와 상관관계가 거의 없습니다.
+      </p>
+      <p class="mono" style="font-size:1.3rem;font-weight:600;color:var(--accent);margin:0">400개 이상</p>
+      <p class="sub" style="margin:0">하루 7개 × 주 6일 × 8주. 눈으로 읽은 템플릿은 시험장에서 나오지 않습니다.</p>
+    </div>
+  </div>
+</section>
+
+<div class="foot">
+  <span>진도·녹음 수·암송 횟수는 이 브라우저에만 저장됩니다.</span>
+  <button class="btn ghost sm" id="wipe">전체 기록 초기화</button>
+</div>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ── storage (fails soft) ── */
+var KEY="tos150.v1";
+var S={days:{},rec:0,reps:{}};
+try{ var raw=localStorage.getItem(KEY); if(raw){ var p=JSON.parse(raw); if(p&&typeof p==="object"){
+  S.days=p.days||{}; S.rec=p.rec||0; S.reps=p.reps||{}; } } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+
+/* ── tabs ── */
+var tabs=[].slice.call(document.querySelectorAll(".tab"));
+tabs.forEach(function(tab){
+  tab.addEventListener("click",function(){
+    tabs.forEach(function(t){
+      var on=(t===tab);
+      t.setAttribute("aria-selected",on?"true":"false");
+      document.getElementById(t.getAttribute("aria-controls")).classList.toggle("on",on);
+    });
+  });
+  tab.addEventListener("keydown",function(e){
+    var i=tabs.indexOf(tab), n=null;
+    if(e.key==="ArrowRight") n=tabs[(i+1)%tabs.length];
+    else if(e.key==="ArrowLeft") n=tabs[(i-1+tabs.length)%tabs.length];
+    if(n){ e.preventDefault(); n.click(); n.focus(); }
+  });
+});
+
+/* ══ TIMER ══ */
+var PRESETS=[
+  {id:"q12", label:"Q1–2 지문 읽기",  prep:45, resp:45, hint:"모르는 단어에서 멈추지 않습니다. 자신 있게 틀리게 읽고 지나가세요. 콤마는 올리고 마침표는 내립니다."},
+  {id:"q34", label:"Q3–4 사진 묘사",  prep:45, resp:30, hint:"템플릿 5문장: 장소 → 인원 → 주인공 동작 → 배경 → 마무리. 시제는 전부 현재진행형입니다."},
+  {id:"q56", label:"Q5–6 질문 응답",  prep:3,  resp:15, hint:"준비 3초. 사실이 아니어도 됩니다 — 말하기 쉬운 답을 고르세요. 직답 → 부연 → 마감 3문장."},
+  {id:"q7",  label:"Q7 질문 응답",    prep:3,  resp:30, hint:"I'd say ___ → There are two reasons → First / Second → That's why. 이유 2개가 핵심입니다."},
+  {id:"doc", label:"Q8–10 자료 읽기", prep:0,  resp:45, hint:"제목·날짜·장소(10초) → 열 구조(20초) → 취소·변경된 이상 항목 찾기(15초). Q9는 여기서 나옵니다."},
+  {id:"q89", label:"Q8–9 자료 응답",  prep:3,  resp:15, hint:"표에 있는 그대로 읽습니다. March third(서수), Room two-oh-four, nine a.m."},
+  {id:"q10", label:"Q10 항목 나열",   prep:3,  resp:30, hint:"There are two sessions → The first one is ___, by ___, from ___ to ___ → The second one is ___."},
+  {id:"q11", label:"Q11 의견 제시",   prep:45, resp:60, hint:"5초 안에 찬반 결정. 입장 → 이유1+예시 → 이유2+예시 → 마무리. 무슨 일이 있어도 60초를 채웁니다."}
+];
+var cur=PRESETS[0], phase="idle", left=0, tick=null, muted=false;
+var CIRC=2*Math.PI*80;
+
+var elClock=document.getElementById("clock"), elPhase=document.getElementById("phase"),
+    elProg=document.getElementById("prog"), elDial=document.getElementById("dial"),
+    elRec=document.getElementById("rec"), elHint=document.getElementById("hint"),
+    elGo=document.getElementById("go");
+
+var pbox=document.getElementById("presets");
+PRESETS.forEach(function(p){
+  var b=document.createElement("button");
+  b.className="preset"; b.type="button"; b.dataset.id=p.id;
+  b.setAttribute("aria-pressed", p===cur?"true":"false");
+  b.innerHTML=p.label+'<span class="t">'+(p.prep?p.prep+"″ 준비 · ":"")+p.resp+"″ 답변</span>";
+  b.addEventListener("click",function(){ select(p); });
+  pbox.appendChild(b);
+});
+function select(p){
+  cur=p; stop();
+  [].slice.call(pbox.children).forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.id===p.id?"true":"false");
+  });
+  render();
+}
+
+/* WebAudio beep — generated, no external asset */
+var ac=null;
+function beep(freq,dur){
+  if(muted) return;
+  try{
+    if(!ac){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; ac=new AC(); }
+    if(ac.state==="suspended") ac.resume();
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type="sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(.0001,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.18,ac.currentTime+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime+dur+.02);
+  }catch(e){}
+}
+
+function render(){
+  var reading = (cur.id==="doc");
+  var live = (phase==="resp" && !reading);
+  var total = phase==="prep" ? cur.prep : (phase==="resp" ? cur.resp : (cur.prep||cur.resp));
+  var show  = phase==="idle" ? (cur.prep||cur.resp) : left;
+  elClock.textContent = show;
+  elPhase.textContent = phase==="prep" ? "준비"
+                      : phase==="resp" ? (reading?"자료 읽기":"답변")
+                      : phase==="done" ? "완료" : "대기";
+  elDial.classList.toggle("resp", live);
+  elRec.classList.toggle("on", live);
+  var frac = total>0 ? (phase==="idle"||phase==="done" ? 1 : left/total) : 1;
+  elProg.setAttribute("stroke-dashoffset", String(CIRC*(1-frac)));
+  elHint.textContent = cur.hint;
+  elGo.textContent = tick ? "정지" : "시작";
+}
+function run(ph){
+  phase=ph; left = ph==="prep" ? cur.prep : cur.resp;
+  render();
+  clearInterval(tick);
+  tick=setInterval(function(){
+    left--;
+    if(left<=0){
+      if(phase==="prep"){ beep(880,.16); setTimeout(function(){beep(1180,.22);},170); run("resp"); return; }
+      clearInterval(tick); tick=null; phase="done"; left=0;
+      beep(560,.5);
+      if(cur.id!=="doc"){ S.rec++; save(); paintReadout(); }
+      render(); return;
+    }
+    if(phase==="resp" && left===5) beep(760,.1);
+    render();
+  },1000);
+  render();
+}
+function stop(){ clearInterval(tick); tick=null; phase="idle"; left=0; render(); }
+
+elGo.addEventListener("click",function(){
+  if(tick){ stop(); return; }
+  beep(660,.14);
+  run(cur.prep>0 ? "prep" : "resp");
+});
+document.getElementById("reset").addEventListener("click",stop);
+document.getElementById("mute").addEventListener("click",function(){
+  muted=!muted; this.setAttribute("aria-pressed",muted?"true":"false");
+  this.textContent = muted?"소리 끔":"소리 켬";
+});
+document.getElementById("addrec").addEventListener("click",function(){
+  S.rec++; save(); paintReadout();
+});
+
+/* ══ PLAN ══ */
+var WEEKS=[
+ {goal:"발음 습관 정착 + Q1–2 지문 3종", days:["시험 구조 정독 + 지문 A 5회","/f/·/v/·/r/·/l/ 드릴 + 지문 A","/θ/·/ð/·어말 자음 + 지문 B","강세와 리듬 + 지문 B","억양(콤마·마침표·열거) + 지문 C","숫자·고유명사 + 지문 3종 통합"]},
+ {goal:"Q1–2 자동화 + Q3–4 템플릿 암기", days:["처음 보는 지문 3개 즉석 낭독","Q3–4 템플릿 5문장 통암기 시작","장소·인상착의·동작 표현 암기","현재진행형 고정 훈련","배경 묘사 표현 추가","Q1~Q4 연속 녹음"]},
+ {goal:"Q3–4 완성 + Q5–7 진입", days:["사진 5장 연속 묘사 (준비 45초 엄수)","Q5–6 15초 템플릿 암기","말하기 쉬운 답 고르기 훈련","Q7 이유 2개 구조 암기","침묵 방지 필러 연습","Q3~Q7 연속 녹음"]},
+ {goal:"Q5–7 완성 + 중간 모의고사", days:["Q5–7에 만능 이유 붙이기","질문 유형별 3초 전략 정리","약점 문항 집중 5회","모의고사 01 재응시 (전체)","모의고사 전체 청취 + 첨삭","베이스라인과 비교 청취"]},
+ {goal:"Q8–10 표 읽기 속도 확보", days:["Q8–10 구조 + 자료 유형 파악","45초 자료 스캔 훈련","숫자·시간·날짜 읽기 규칙","Q9 정보 정정 유형 집중","Q10 항목 나열 템플릿 암기","Q8–10 통합 세트 2회"]},
+ {goal:"Q11 아이디어 뱅크 + 60초 완주", days:["Q11 4단 템플릿 15회 암송","만능 이유 7가지 암기","범주 — 회사·교육","범주 — 기술·쇼핑·여행","범주 — 광고·환경·인간관계","Q11 4개 연속 60초 완주"]},
+ {goal:"전 파트 순환 + 약점 보완", days:["Q1~Q4 연속 (실전 시간)","Q5~Q7 연속 (실전 시간)","Q8~Q11 연속 (실전 시간)","최저 점수 문항 3개 집중","템플릿 전체 무자료 암송","Q1~Q11 전체 1회 통과"]},
+ {goal:"실전 마무리 — 새로운 것을 배우지 않는다", days:["모의고사 02 실전 + 첨삭","오답 재녹음 + 템플릿 재암송","모의고사 01 재응시 (3회차)","약점 문항만 집중 반복","전 파트 순환 + 컨디션 조절","시험 전날 — 템플릿 낭독만"]}
+];
+var wbox=document.getElementById("weeks");
+WEEKS.forEach(function(w,wi){
+  var sec=document.createElement("section"); sec.className="week";
+  var hd=document.createElement("div"); hd.className="week-hd";
+  hd.innerHTML='<span class="week-no">WEEK '+(wi+1)+'</span>'+
+               '<span class="week-goal">'+w.goal+'</span>'+
+               '<span class="week-tally" data-w="'+wi+'">0/6</span>';
+  sec.appendChild(hd);
+  var dd=document.createElement("div"); dd.className="days";
+  w.days.forEach(function(txt,di){
+    var k=wi+"-"+di;
+    var b=document.createElement("button");
+    b.className="day"; b.type="button"; b.dataset.k=k;
+    b.setAttribute("aria-pressed", S.days[k]?"true":"false");
+    b.innerHTML='<span class="box"></span><span class="dtext"><span class="dnum">DAY '+(di+1)+'</span>'+txt+'</span>';
+    b.addEventListener("click",function(){
+      if(S.days[k]) delete S.days[k]; else S.days[k]=1;
+      b.setAttribute("aria-pressed", S.days[k]?"true":"false");
+      save(); paintPlan(); paintReadout();
+    });
+    dd.appendChild(b);
+  });
+  sec.appendChild(dd);
+  wbox.appendChild(sec);
+});
+function doneCount(){ var n=0; for(var k in S.days){ if(S.days[k]) n++; } return n; }
+function paintPlan(){
+  var n=doneCount(), pct=Math.round(n/48*100);
+  document.getElementById("plan-bar").style.width=pct+"%";
+  document.getElementById("plan-pct").textContent=pct+"% 완료";
+  document.getElementById("plan-left").textContent=(48-n)+"일 남음";
+  [].slice.call(document.querySelectorAll(".week-tally")).forEach(function(el){
+    var wi=el.dataset.w, c=0;
+    for(var d=0;d<6;d++){ if(S.days[wi+"-"+d]) c++; }
+    el.textContent=c+"/6";
+  });
+}
+
+/* ══ TEMPLATES ══ */
+var TPLS=[
+ {id:"q34", title:"Q3–4 사진 묘사", when:"30초 · 5문장", target:50, week:"3주차까지",
+  body:'This picture was taken at/in a <s>______</s>.\nI can see <s>______</s> people in this picture.\nThe most noticeable person is the man/woman <s>______</s>.\n<b>He/She is <s>______</s>ing</b> <s>______</s>.\nIn the background, I can see <s>______</s>.\nOverall, it seems like a <s>______</s> day.',
+  tip:"시제는 무조건 현재진행형. 복수 주어에는 are. 막히면 I think를 앞에 붙이세요."},
+ {id:"q7", title:"Q7 이유 2개 구조", when:"30초 · 5문장", target:50, week:"4주차까지",
+  body:"<b>I'd say</b> <s>______</s>.\n<b>There are two reasons for that.</b>\n<b>First,</b> <s>______</s>.\n<b>Second,</b> <s>______</s>.\n<b>That's why</b> I <s>______</s>.",
+  tip:"준비 3초. Yes 쪽이 거의 항상 말하기 쉽습니다 — 이유를 대기 편해서."},
+ {id:"q56", title:"Q5–6 15초 구조", when:"15초 · 3문장", target:30, week:"4주차까지",
+  body:"I usually <s>______</s>.\n<b>Actually,</b> I <s>______</s> about <s>______</s> times a week.\n<b>So</b> it's a big part of my routine.",
+  tip:"사실이 아니어도 됩니다. 진실을 찾느라 3초를 쓰면 그 문항은 끝입니다."},
+ {id:"q10", title:"Q10 항목 나열", when:"30초 · 4문장", target:50, week:"5주차까지",
+  body:"Sure. <b>There are two</b> sessions about <s>______</s>.\n<b>The first one is</b> <s>______</s>, by <s>______</s>, from <s>______</s> to <s>______</s>.\n<b>The second one is</b> <s>______</s>, by <s>______</s>, from <s>______</s> to <s>______</s>.\n<b>Those are the two</b> sessions on that topic.",
+  tip:"March third(서수) · Room two-oh-four · nine a.m. 표에 없는 내용은 지어내지 않습니다."},
+ {id:"q11", title:"Q11 4단 구조", when:"60초 · 8문장", target:50, week:"7주차까지",
+  body:"<b>I agree with the idea that</b> <s>______</s>.\n<b>I have two reasons for this opinion.</b>\n\n<b>First of all,</b> <s>______</s>.\n<b>For example,</b> <s>______</s>.\n\n<b>Second,</b> <s>______</s>.\n<b>In my case,</b> <s>______</s>.\n\n<b>For these reasons, I believe that</b> <s>______</s>.",
+  tip:"60초를 끝까지 채우면 3점이 나옵니다. 35초에서 멈추면 아무리 좋은 내용이라도 2점입니다."},
+ {id:"reasons", title:"만능 이유 7가지", when:"각 20회", target:140, week:"7주차까지",
+  body:"1  It saves a lot of time and money.\n2  It helps people reduce stress and stay healthy.\n3  It gives people more options and flexibility.\n4  It helps people build useful skills for the future.\n5  It helps people communicate better with others.\n6  It makes the work more efficient and productive.\n7  It is safer and more reliable.",
+  tip:"이 7개가 약점 ①(내용이 안 떠오름)의 실질적인 해결책입니다."}
+];
+var tbox=document.getElementById("tpls");
+TPLS.forEach(function(t){
+  var c=document.createElement("div"); c.className="card";
+  var html=t.body.replace(/<s>(.*?)<\/s>/g,'<span class="blank">$1</span>');
+  c.innerHTML=
+    '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between">'+
+      '<h3 style="margin:0">'+t.title+' <span class="pill">'+t.when+'</span></h3>'+
+      '<span class="lab">목표 '+t.target+'회 · '+t.week+'</span>'+
+    '</div>'+
+    '<div class="tpl"><pre>'+html+'</pre></div>'+
+    '<p class="sub" style="margin:0">'+t.tip+'</p>'+
+    '<div class="reps">'+
+      '<button class="btn sm" data-rep="'+t.id+'">암송 +1</button>'+
+      '<span class="n" data-n="'+t.id+'">0 / '+t.target+'</span>'+
+      '<span class="bar"><i data-bar="'+t.id+'" style="width:0%"></i></span>'+
+      '<button class="btn ghost sm" data-clr="'+t.id+'">0으로</button>'+
+    '</div>';
+  tbox.appendChild(c);
+});
+tbox.addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.rep){ S.reps[b.dataset.rep]=(S.reps[b.dataset.rep]||0)+1; save(); paintReps(); }
+  if(b.dataset.clr){ S.reps[b.dataset.clr]=0; save(); paintReps(); }
+});
+function paintReps(){
+  TPLS.forEach(function(t){
+    var n=S.reps[t.id]||0, pct=Math.min(100,Math.round(n/t.target*100));
+    var ne=tbox.querySelector('[data-n="'+t.id+'"]');
+    var be=tbox.querySelector('[data-bar="'+t.id+'"]');
+    if(ne) ne.textContent=n+" / "+t.target;
+    if(be){ be.style.width=pct+"%"; be.parentNode.classList.toggle("sig", n>=t.target); }
+  });
+}
+
+/* ══ readout ══ */
+function paintReadout(){
+  document.getElementById("ro-days").textContent=doneCount()+"/48";
+  document.getElementById("ro-rec").textContent=S.rec;
+}
+document.getElementById("wipe").addEventListener("click",function(){
+  S={days:{},rec:0,reps:{}}; save();
+  [].slice.call(document.querySelectorAll(".day")).forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+  paintPlan(); paintReps(); paintReadout();
+});
+
+paintPlan(); paintReps(); paintReadout(); render();
+})();
+</script>
