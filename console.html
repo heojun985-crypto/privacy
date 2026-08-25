@@ -242,6 +242,66 @@ ul.tight li + li{margin-top:5px}
 .note.warn{background:var(--signal-soft)}
 
 .foot{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.79rem;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+
+/* ── problem bank ── */
+.subnav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.snb{
+  appearance:none;cursor:pointer;font-family:"IBM Plex Sans KR",sans-serif;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:3px;
+  color:var(--ink-2);font-size:.81rem;padding:7px 13px;transition:all .15s;
+}
+.snb:hover{border-color:var(--line-2);color:var(--ink)}
+.snb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.snb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.qhd{display:flex;flex-wrap:wrap;gap:9px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.qid{
+  font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:600;letter-spacing:.1em;
+  color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:2px;
+}
+.qact{display:flex;gap:7px;flex-wrap:wrap}
+
+.passage{
+  font-family:"IBM Plex Mono",monospace;font-size:.86rem;line-height:2.05;
+  border-left:2px solid var(--accent);padding:2px 0 2px 16px;margin:0;color:var(--ink);
+}
+.passage .up{color:var(--accent);font-weight:600}
+.passage .dn{color:var(--signal);font-weight:600}
+
+.ans{display:none;margin-top:14px;padding:14px 16px;background:var(--surface-2);border-radius:3px;border:1px solid var(--line)}
+.ans.show{display:block}
+.ans .lab{display:block;margin-bottom:7px}
+.ans p{margin:0 0 9px;font-size:.85rem;line-height:1.85}
+.ans p:last-child{margin-bottom:0}
+.ans .en{font-family:"IBM Plex Mono",monospace;font-size:.83rem;line-height:1.9}
+
+.scene{
+  border:1px solid var(--line-2);border-radius:3px;overflow:hidden;background:#F2EFE8;
+  display:block;width:100%;
+}
+.scene svg{display:block;width:100%;height:auto}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .scene{filter:brightness(.88) saturate(.94)}}
+:root[data-theme="dark"] .scene{filter:brightness(.88) saturate(.94)}
+
+.qline{margin:0 0 8px;font-size:.88rem;line-height:1.75}
+.qline b{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:.8rem;margin-right:6px}
+.dtab{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:14px}
+.dtab th{padding:0 10px 7px 0}
+.dtab td{padding:7px 10px 7px 0}
+.dtab .x{color:var(--muted);text-decoration:line-through}
+.dtab .flag{color:var(--signal);font-weight:600;font-family:"IBM Plex Mono",monospace;font-size:.72rem}
+
+.oplist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:9px}
+.op{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:3px;padding:11px 13px;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.op .n{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--muted);flex:none;padding-top:2px;min-width:20px}
+.op .q{font-family:"IBM Plex Mono",monospace;font-size:.81rem;line-height:1.6;flex:1}
+.op .r{font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:var(--accent);flex:none;padding-top:2px}
+.hl{animation:hl 1.6s ease-out}
+@keyframes hl{0%{box-shadow:0 0 0 3px var(--signal)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion: reduce){.hl{animation:none;border-color:var(--signal)}}
 </style>
 
 <header class="console">
@@ -260,6 +320,7 @@ ul.tight li + li{margin-top:5px}
     </div>
     <div class="tabs" role="tablist" aria-label="섹션">
       <button class="tab" role="tab" id="t-timer" aria-controls="p-timer" aria-selected="true">실전 타이머</button>
+      <button class="tab" role="tab" id="t-prob" aria-controls="p-prob" aria-selected="false">문제은행</button>
       <button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false">8주 플랜</button>
       <button class="tab" role="tab" id="t-tpl" aria-controls="p-tpl" aria-selected="false">템플릿</button>
       <button class="tab" role="tab" id="t-pron" aria-controls="p-pron" aria-selected="false">발음 드릴</button>
@@ -321,6 +382,30 @@ ul.tight li + li{margin-top:5px}
       </table></div>
     </div>
   </div>
+</section>
+
+<!-- ══════ PROBLEM BANK ══════ -->
+<section class="panel" id="p-prob" role="tabpanel" aria-labelledby="t-prob" tabindex="0">
+  <div class="card">
+    <h2>문제은행</h2>
+    <p class="sub">
+      <strong>모범답안을 먼저 보지 마세요.</strong> 스스로 답하고 녹음한 뒤에 여세요.
+      답을 보고 시작하면 인출 훈련이 되지 않습니다. 각 문항의 <strong>타이머</strong> 버튼을 누르면
+      해당 문항의 실제 시간으로 바로 연습할 수 있습니다.
+    </p>
+    <div class="subnav" id="probnav">
+      <button class="snb" data-s="read" aria-pressed="true">지문 12</button>
+      <button class="snb" data-s="pic" aria-pressed="false">사진 8</button>
+      <button class="snb" data-s="qa" aria-pressed="false">질문 10세트</button>
+      <button class="snb" data-s="doc" aria-pressed="false">자료 6세트</button>
+      <button class="snb" data-s="op" aria-pressed="false">의견 30</button>
+    </div>
+    <div class="ctl" style="margin-top:14px">
+      <button class="btn sm" id="pick">무작위로 한 문제 뽑기</button>
+      <span class="lab" id="picknote">오늘 뽑은 문제로 바로 녹음하세요</span>
+    </div>
+  </div>
+  <div id="probbody"></div>
 </section>
 
 <!-- ══════════ PLAN ══════════ -->
@@ -886,6 +971,447 @@ document.getElementById("wipe").addEventListener("click",function(){
   [].slice.call(document.querySelectorAll(".day")).forEach(function(b){ b.setAttribute("aria-pressed","false"); });
   paintPlan(); paintReps(); paintReadout();
 });
+
+/* ══════════ SCENE RENDERER (Q3-4 pictures) ══════════ */
+function R(x,y,w,h,f,r){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(r?' rx="'+r+'"':'')+'/>'; }
+function C(x,y,r,f){ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>'; }
+function L(d,c,w,cap){ return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="'+(cap||'round')+'" stroke-linejoin="round"/>'; }
+
+/* person: x center, g ground(feet), h height, o options */
+function P(x,g,h,o){
+  o=o||{};
+  var skin=o.skin||"#E3B491", hair=o.hair||"#33291F",
+      top=o.top||"#4A7FB5", bot=o.bot||"#3A4552";
+  var r=h*0.10, hy=g-h+r, sh=hy+r+h*0.045, lw=h*0.085, aw=h*0.072;
+  var hip=(o.pose==="sit")?g-h*0.40:g-h*0.46;
+  var s="";
+  /* legs */
+  if(o.pose==="sit"){
+    s+=L("M"+x+" "+hip+" L"+(x+h*0.19)+" "+hip+" L"+(x+h*0.19)+" "+g, bot, lw);
+  }else if(o.pose==="sitL"){
+    hip=g-h*0.40;
+    s+=L("M"+x+" "+hip+" L"+(x-h*0.19)+" "+hip+" L"+(x-h*0.19)+" "+g, bot, lw);
+  }else if(o.pose==="walk"){
+    s+=L("M"+x+" "+hip+" L"+(x-h*0.10)+" "+g, bot, lw);
+    s+=L("M"+x+" "+hip+" L"+(x+h*0.11)+" "+g, bot, lw);
+  }else{
+    s+=L("M"+(x-h*0.045)+" "+hip+" L"+(x-h*0.045)+" "+g, bot, lw);
+    s+=L("M"+(x+h*0.045)+" "+hip+" L"+(x+h*0.045)+" "+g, bot, lw);
+  }
+  /* torso */
+  s+=L("M"+x+" "+sh+" L"+x+" "+(hip+h*0.015), top, h*0.20);
+  /* arms */
+  var ay=sh+h*0.035;
+  if(o.arm==="point"){
+    s+=L("M"+x+" "+ay+" L"+(x+h*0.17)+" "+(ay-h*0.15), top, aw);
+    s+=L("M"+x+" "+ay+" L"+(x-h*0.10)+" "+(ay+h*0.16), top, aw);
+  }else if(o.arm==="pointL"){
+    s+=L("M"+x+" "+ay+" L"+(x-h*0.17)+" "+(ay-h*0.15), top, aw);
+    s+=L("M"+x+" "+ay+" L"+(x+h*0.10)+" "+(ay+h*0.16), top, aw);
+  }else if(o.arm==="fwd"){
+    s+=L("M"+x+" "+ay+" L"+(x+h*0.16)+" "+(ay+h*0.07), top, aw);
+    s+=L("M"+x+" "+ay+" L"+(x+h*0.13)+" "+(ay+h*0.14), top, aw);
+  }else if(o.arm==="fwdL"){
+    s+=L("M"+x+" "+ay+" L"+(x-h*0.16)+" "+(ay+h*0.07), top, aw);
+    s+=L("M"+x+" "+ay+" L"+(x-h*0.13)+" "+(ay+h*0.14), top, aw);
+  }else if(o.arm==="up"){
+    s+=L("M"+x+" "+ay+" L"+(x+h*0.11)+" "+(ay-h*0.21), top, aw);
+    s+=L("M"+x+" "+ay+" L"+(x-h*0.09)+" "+(ay+h*0.16), top, aw);
+  }else{
+    s+=L("M"+x+" "+ay+" L"+(x-h*0.11)+" "+(ay+h*0.17), top, aw);
+    s+=L("M"+x+" "+ay+" L"+(x+h*0.11)+" "+(ay+h*0.17), top, aw);
+  }
+  /* head */
+  if(o.longhair) s+=L("M"+(x-r*0.95)+" "+hy+" L"+(x-r*0.95)+" "+(hy+r*1.7)+" M"+(x+r*0.95)+" "+hy+" L"+(x+r*0.95)+" "+(hy+r*1.7), hair, r*0.62);
+  s+=C(x,hy,r,skin);
+  s+='<path d="M'+(x-r)+' '+hy+' A'+r+' '+r+' 0 0 1 '+(x+r)+' '+hy+' Z" fill="'+hair+'"/>';
+  if(o.helmet) s+='<path d="M'+(x-r*1.2)+' '+(hy+r*0.1)+' A'+(r*1.2)+' '+(r*1.2)+' 0 0 1 '+(x+r*1.2)+' '+(hy+r*0.1)+' Z" fill="'+o.helmet+'"/>';
+  if(o.hat) s+=R(x-r*0.95,hy-r*2.3,r*1.9,r*1.45,"#F8F7F3",r*0.5);
+  return s;
+}
+function svg(inner){ return '<svg viewBox="0 0 420 250" role="img" aria-label="연습용 장면 그림">'+inner+'</svg>'; }
+
+var SCENE={
+office:function(){var s="";
+  s+=R(0,0,420,250,"#F2EFE8");
+  s+=R(0,196,420,54,"#DED6C8");
+  s+=R(24,28,132,88,"#FCFCFA",3)+'<rect x="24" y="28" width="132" height="88" fill="none" stroke="#C6BEAE" stroke-width="2.5" rx="3"/>';
+  s+=R(36,46,84,5,"#9FB6C4",2)+R(36,60,102,5,"#C9A78C",2)+R(36,74,62,5,"#9FB6C4",2)+R(36,88,74,5,"#B7C6B0",2);
+  s+=P(186,200,126,{top:"#C2553B",bot:"#3B4652",arm:"pointL"});
+  s+=P(250,200,104,{top:"#4A7FB5"});
+  s+=P(308,200,104,{top:"#6B8E5A",longhair:1,hair:"#4A382A"});
+  s+=P(366,200,104,{top:"#8A6BA8"});
+  s+=R(212,150,200,11,"#B08152",2)+R(218,161,188,28,"#9A6F46");
+  s+=R(238,134,28,17,"#4C565F",2)+R(300,134,28,17,"#4C565F",2)+R(352,142,30,9,"#FBFAF6",1);
+  return svg(s);},
+
+cafe:function(){var s="";
+  s+=R(0,0,420,250,"#F5F1E9");
+  s+=R(30,28,140,84,"#CFE0E6",2)+'<rect x="30" y="28" width="140" height="84" fill="none" stroke="#BBA98E" stroke-width="3" rx="2"/>'+L("M100 28 L100 112","#BBA98E",3);
+  s+=R(0,192,420,58,"#E0D3BE");
+  s+=R(366,52,44,44,"#4A5750",2)+R(374,62,28,4,"#DCE6DA",1)+R(374,72,20,4,"#DCE6DA",1);
+  s+=P(86,202,94,{top:"#C2553B",longhair:1});
+  s+=P(154,202,94,{top:"#4A7FB5"});
+  s+='<ellipse cx="120" cy="166" rx="62" ry="12" fill="#B98A5E"/>'+R(113,166,14,40,"#8E6740")+'<ellipse cx="120" cy="208" rx="27" ry="7" fill="#8E6740"/>';
+  s+='<ellipse cx="96" cy="161" rx="9" ry="4" fill="#FBFAF6"/><ellipse cx="146" cy="162" rx="9" ry="4" fill="#FBFAF6"/>';
+  s+=P(250,216,114,{top:"#6B8E5A",arm:"fwd"});
+  s+=R(268,130,148,12,"#8B6B4A",2)+R(274,142,136,50,"#A88358");
+  s+=R(300,98,48,32,"#7B8890",3)+R(312,92,7,7,"#566068",1)+R(330,92,7,7,"#566068",1);
+  return svg(s);},
+
+market:function(){var s="";
+  s+=R(0,0,420,250,"#F3F0EA");
+  s+=R(0,186,420,64,"#DDD6C9");
+  var shelf=function(sx){var t=R(sx,44,94,144,"#A9825A");
+    var cols=["#C2553B","#6B8E5A","#4A7FB5","#E0A93C","#8A6BA8","#7B8890"];
+    for(var r0=0;r0<3;r0++){ t+=R(sx+4,72+r0*38,86,6,"#8A6740",1);
+      for(var c0=0;c0<4;c0++) t+=R(sx+8+c0*21,52+r0*38,15,19,cols[(r0*4+c0)%6],2); }
+    return t;};
+  s+=shelf(12)+shelf(314);
+  s+=R(148,18,124,24,"#6B8E5A",3)+R(160,27,44,6,"#EDF3E7",2)+R(212,27,30,6,"#EDF3E7",2);
+  s+=P(180,216,118,{top:"#C2553B",longhair:1,arm:"fwd"});
+  s+=P(292,210,100,{top:"#4A7FB5",pose:"walk"});
+  s+='<path d="M212 168 L278 168 L270 198 L220 198 Z" fill="#9AA3A8"/>'+L("M212 168 L206 154","#6E7A80",4)+C(226,205,7,"#4C565F")+C(264,205,7,"#4C565F");
+  return svg(s);},
+
+site:function(){var s="";
+  s+=R(0,0,420,196,"#D9E6EC");
+  s+=R(0,196,420,54,"#C9BFA8");
+  s+=R(332,26,13,170,"#C9843A")+R(196,26,150,11,"#C9843A")+R(345,26,28,11,"#C9843A")+R(360,37,14,16,"#8A6A48",2)+L("M226 37 L226 122","#7A6A58",2.5)+R(216,122,21,13,"#7A6A58",2);
+  s+='<rect x="38" y="76" width="124" height="120" fill="none" stroke="#A99A82" stroke-width="4"/>'+L("M38 116 L162 116 M38 156 L162 156 M100 76 L100 196","#A99A82",4);
+  s+=P(138,216,98,{top:"#6B8E5A",bot:"#4A5562",helmet:"#E8B93F",arm:"up"});
+  s+=P(272,220,104,{top:"#5E7F9E",bot:"#4A5562",helmet:"#E8B93F"});
+  s+=P(212,224,112,{top:"#E0A93C",bot:"#4A5562",helmet:"#E8B93F",arm:"fwd"});
+  s+=R(228,196,38,24,"#E9EDF0",2)+'<rect x="228" y="196" width="38" height="24" fill="none" stroke="#9FB0BC" stroke-width="1.5" rx="2"/>'+L("M234 204 L258 204 M234 211 L250 211","#9FB0BC",1.5);
+  return svg(s);},
+
+park:function(){var s="";
+  s+=R(0,0,420,168,"#DCEAF0");
+  s+=R(0,168,420,82,"#C3D6A6");
+  s+='<path d="M0 214 Q210 194 420 218 L420 250 L0 250 Z" fill="#DED3BC"/>';
+  var tree=function(tx,tg,sc){ return R(tx-6,tg-42*sc,12,42*sc,"#8A6740")+C(tx,tg-58*sc,31*sc,"#7FA05C"); };
+  s+=tree(56,168,1)+tree(348,166,1.1)+tree(246,160,0.75);
+  s+=P(196,190,58,{top:"#6B8E5A",pose:"walk"});
+  s+=P(126,198,90,{pose:"sit",top:"#4A7FB5"});
+  s+=R(92,176,90,9,"#A9784E",2)+R(92,154,90,8,"#A9784E",2)+R(97,185,8,19,"#8A6740")+R(170,185,8,19,"#8A6740");
+  s+=P(300,224,106,{top:"#C2553B",longhair:1,pose:"walk",arm:"fwdL"});
+  s+=L("M286 208 L338 226","#4C565F",2);
+  s+='<ellipse cx="352" cy="230" rx="17" ry="9" fill="#8A6740"/>'+C(366,220,8,"#8A6740")+L("M344 238 L344 244 M360 238 L360 244 M336 224 L330 218","#8A6740",3);
+  return svg(s);},
+
+airport:function(){var s="";
+  s+=R(0,0,420,250,"#F1EFEA");
+  s+=R(20,24,172,94,"#CBDFE8",2)+'<rect x="20" y="24" width="172" height="94" fill="none" stroke="#B9AE99" stroke-width="3" rx="2"/>'+L("M77 24 L77 118 M134 24 L134 118","#B9AE99",3);
+  s+=R(236,24,164,74,"#2E3A42",3);
+  for(var i=0;i<4;i++){ s+=R(246,36+i*15,66,6,"#7FA05C",1)+R(322,36+i*15,30,6,"#D8C98A",1)+R(360,36+i*15,30,6,"#D8C98A",1); }
+  s+=R(0,192,420,58,"#E2DACB");
+  s+=P(258,218,104,{top:"#C2553B"});
+  s+=P(320,214,98,{top:"#6B8E5A",pose:"walk"});
+  s+=P(150,224,114,{top:"#4A7FB5",longhair:1,pose:"walk",arm:"fwd"});
+  s+=R(176,198,32,34,"#8A5B4A",3)+L("M192 198 L192 178 L179 178","#6E7A80",3)+L("M176 214 L208 214","#6E4B3C",2);
+  return svg(s);},
+
+class:function(){var s="";
+  s+=R(0,0,420,250,"#F3F1EA");
+  s+=R(18,30,152,94,"#3E5B4A",2)+'<rect x="18" y="30" width="152" height="94" fill="none" stroke="#A9825A" stroke-width="4" rx="2"/>';
+  s+=R(30,48,92,4,"#DCE6DA",1)+R(30,62,110,4,"#DCE6DA",1)+R(30,76,70,4,"#DCE6DA",1);
+  s+=R(0,204,420,46,"#DFD7C8");
+  s+=R(386,56,30,148,"#A9825A");
+  for(var j=0;j<4;j++) s+=R(390,62+j*36,22,28,["#C2553B","#4A7FB5","#6B8E5A","#E0A93C"][j],1);
+  s+=P(200,208,124,{top:"#8A6BA8",longhair:1,arm:"pointL"});
+  s+=P(306,182,78,{top:"#6B8E5A",arm:"up"});
+  s+=P(272,210,92,{top:"#4A7FB5"});
+  s+=P(344,210,92,{top:"#C2553B",longhair:1});
+  s+=R(246,170,62,8,"#B08152",2)+R(250,178,54,24,"#9A6F46");
+  s+=R(318,170,62,8,"#B08152",2)+R(322,178,54,24,"#9A6F46");
+  s+=R(258,160,26,10,"#FBFAF6",1)+R(330,160,26,10,"#FBFAF6",1);
+  return svg(s);},
+
+kitchen:function(){var s="";
+  s+=R(0,0,420,250,"#D7DEDA");
+  for(var k=0;k<8;k++) s+=L("M"+(k*56)+" 0 L"+(k*56)+" 176","#C8D1CC",2);
+  s+=L("M0 58 L420 58 M0 116 L420 116","#C8D1CC",2);
+  s+=R(238,44,154,9,"#A9825A",2)+R(258,53,24,18,"#7E8890",2)+R(300,53,24,18,"#7E8890",2)+R(342,53,20,15,"#7E8890",2);
+  s+=P(152,240,140,{top:"#FCFCFA",bot:"#3E4750",arm:"fwdL",hat:1});
+  s+=P(312,236,134,{top:"#FCFCFA",bot:"#3E4750",arm:"fwdL",hat:1,longhair:1});
+  s+=R(0,174,420,13,"#B3AC9E")+R(0,187,420,63,"#857E70");
+  s+=R(18,150,86,24,"#5A6168",2)+C(38,162,9,"#3E454B")+C(80,162,9,"#3E454B");
+  s+=R(38,126,46,26,"#7E8890",3)+'<ellipse cx="61" cy="126" rx="26" ry="7" fill="#9AA3A8"/>'+L("M54 112 Q62 104 58 96 M70 114 Q78 106 74 98","#D6DAD6",2.5);
+  s+=R(248,163,66,11,"#C09A6B",2)+C(264,159,6,"#6B8E5A")+C(278,159,6,"#C2553B")+C(292,159,6,"#E0A93C");
+  return svg(s);}
+};
+
+/* ══════════ PROBLEM BANK DATA ══════════ */
+var READ=[
+ {id:"R-01",t:"공항 안내방송",x:"Good evening, passengers. This is the final boarding call for Coastal Air flight three-one-eight to Vancouver, now boarding at Gate C nine. All remaining passengers should proceed to the gate immediately. Please have your boarding pass and photo identification ready for the agent. We will be closing the doors in ten minutes.",c:["three-one-eight, C nine — 숫자와 알파벳 분리","identification 강세는 ca에","immediately 강세는 me에"]},
+ {id:"R-02",t:"도서관 안내방송",x:"Attention, library visitors. The main reading room will close at eight p.m. this evening for floor maintenance. Study rooms on the second and third floors will remain open until midnight. If you need to check out materials, please visit the circulation desk before seven forty-five. We apologize for any inconvenience.",c:["second and third floors — 서수","circulation 강세는 la에","inconvenience 강세는 ven에"]},
+ {id:"R-03",t:"백화점 폐점 안내",x:"Attention, shoppers. Hartley's Department Store will be closing in twenty minutes. Please bring your final selections to any register on the first or second floor. Our gift-wrapping counter is now closed, but it will reopen tomorrow morning at ten. Thank you for shopping with us, and we hope to see you again soon.",c:["Hartley's — 고유명사, 자신 있게","gift-wrapping — 복합어는 앞에 강세","차분하고 정중한 톤"]},
+ {id:"R-04",t:"라디오 광고 · 가구점",x:"Is your living room feeling a little tired? ↗ At Maple Grove Furniture, ↗ our annual spring sale starts this Friday. ↘ Save up to forty percent on sofas, ↗ dining tables, ↗ and bedroom sets. ↘ Free delivery is included on all orders over five hundred dollars. ↘ Maple Grove Furniture ↘ — comfort you can afford. ↘",c:["광고이므로 밝고 생기 있는 톤. 밋밋하면 감점","열거 억양 — 올림, 올림, 내림","forty percent, five hundred dollars 강조"]},
+ {id:"R-05",t:"라디오 광고 · 헬스클럽",x:"Looking for a fresh start this year? ↗ Summit Fitness is now offering three months of membership for the price of two. ↘ Our newest location on Bradley Street features a swimming pool, ↗ a group exercise studio, ↗ and over one hundred pieces of equipment. ↘ Stop by for a free tour, ↗ or visit us online today. ↘",c:["three months, two, one hundred — 숫자가 광고의 핵심","Bradley Street — 고유명사","권유형이므로 끝을 너무 내리지 않기"]},
+ {id:"R-06",t:"자동응답 · 은행",x:"Thank you for calling Fairmont Savings Bank. ↘ For account balances and recent transactions, ↗ press one. ↘ For questions about loans or mortgages, ↗ press two. ↘ To report a lost or stolen card, ↗ press three. ↘ To speak with a representative, ↗ please remain on the line. ↘",c:["press one / two / three 앞은 반드시 올림","transactions 강세는 ac에","representative 강세는 sen에","일정한 속도 유지"]},
+ {id:"R-07",t:"자동응답 · 치과",x:"Thank you for calling Riverside Dental Clinic. ↘ Our office hours are Monday through Friday, ↗ from nine a.m. to six p.m. ↘ To schedule a new appointment, ↗ press one. ↘ To reschedule or cancel, ↗ press two. ↘ To speak with a staff member, ↗ please stay on the line. ↘ Your call is important to us. ↘",c:["nine a.m. to six p.m. — 시각 명료하게","appointment 강세는 point에","schedule 첫음절 강세"]},
+ {id:"R-08",t:"뉴스 · 도로 공사",x:"In local news, the Department of Transportation announced that repairs on the Weston Bridge will begin next Monday. The eastbound lanes will be closed for approximately six weeks. Drivers are advised to use Route Forty-One as an alternate route during this period. Officials expect the project to be completed by early autumn.",c:["Department of Transportation — 끊지 말고 한 덩어리로","approximately 강세는 prox에","Route Forty-One — 숫자 또박또박"]},
+ {id:"R-09",t:"뉴스 · 지역 축제",x:"Good morning. The city announced today that the annual Harbor Street Food Festival will return this weekend after a two-year break. More than sixty local restaurants will take part, offering dishes from around the world. The festival runs from Saturday morning through Sunday evening, and admission is free for all visitors.",c:["two-year break — 하이픈 복합어는 붙여서","sixty — 숫자 강조","admission is free — 핵심 정보, 또렷하게"]},
+ {id:"R-10",t:"일기예보",x:"And now for your weekend forecast. Saturday will be mostly sunny, with a high near seventy-two degrees and a light breeze from the west. Sunday brings a chance of afternoon showers, so you may want to keep an umbrella nearby. Temperatures will drop into the mid-fifties by Sunday evening. Have a great weekend.",c:["seventy-two degrees, mid-fifties — 숫자가 전부","showers — 발음 주의","밝고 친근한 톤"]},
+ {id:"R-11",t:"행사 개회 안내",x:"Welcome, everyone, to the twelfth annual Bayside Business Forum. Today's sessions will take place in the main auditorium and in meeting rooms two-oh-one through two-oh-five. Lunch will be served at noon in the west hall. Please wear your name badge at all times, and remember to silence your mobile devices.",c:["twelfth — 서수, 어렵습니다. 천천히","two-oh-one through two-oh-five — 방 번호","auditorium 강세는 to에"]},
+ {id:"R-12",t:"관광 버스 안내",x:"Welcome aboard the City Heritage Tour. Our route today includes the old town square, ↗ the riverside market, ↗ and the national museum. ↘ The full tour takes about ninety minutes, with a fifteen-minute stop at the market. Please remain seated while the bus is moving, and feel free to ask your guide any questions along the way.",c:["열거 억양 세 항목","ninety minutes, fifteen-minute — 숫자","친근하고 밝게"]}
+];
+
+var PICS=[
+ {id:"P-01",t:"사무실 회의",k:"office",
+  a:"This picture was taken in a meeting room. I can see four people in this picture. The most noticeable person is the man standing next to the whiteboard. He is pointing at the board and explaining something. In the background, I can see a large window. Overall, everyone looks focused on the meeting.",
+  v:"meeting room · whiteboard · point at · take notes · laptop · document · focused"},
+ {id:"P-02",t:"카페",k:"cafe",
+  a:"This picture was taken at a cafe. I can see three people in this picture. The most noticeable person is the woman in the red shirt. She is sitting at a table and drinking coffee. In the background, I can see a counter with a coffee machine. Overall, it seems like a relaxing afternoon.",
+  v:"cafe · counter · coffee machine · mug · chat with · relaxing"},
+ {id:"P-03",t:"슈퍼마켓",k:"market",
+  a:"This picture was taken in a supermarket. I can see two people in this picture. The most noticeable person is the woman pushing a shopping cart. She is looking at the products on the shelf. On the right side, there is another customer. Overall, it seems like a normal weekday.",
+  v:"shopping cart · aisle · shelf · product · pick up · customer"},
+ {id:"P-04",t:"공사 현장",k:"site",
+  a:"This picture was taken at a construction site. I can see three people in this picture. The most noticeable person is the man wearing a yellow helmet. He is holding a document and talking to the other workers. In the background, I can see a crane and a tall building. Overall, everyone looks very busy.",
+  v:"construction site · safety helmet · worker · crane · blueprint · under construction"},
+ {id:"P-05",t:"공원",k:"park",
+  a:"This picture was taken at a park. I can see three people in this picture. The most noticeable person is the man sitting on a bench. He is resting and looking around. On the right side, a woman is walking her dog. In the background, I can see some trees. Overall, it seems like a peaceful afternoon.",
+  v:"bench · walk a dog · jog · path · trees · peaceful"},
+ {id:"P-06",t:"공항",k:"airport",
+  a:"This picture was taken at an airport. I can see three people in this picture. The most noticeable person is the woman pulling a suitcase. She is walking toward the gate. In the background, I can see a departure board and large windows. Overall, it seems like a busy morning.",
+  v:"suitcase · luggage · departure board · check-in counter · gate · passenger"},
+ {id:"P-07",t:"교실",k:"class",
+  a:"This picture was taken in a classroom. I can see four people in this picture. The most noticeable person is the woman standing in front of the board. She is teaching and pointing at the board. On the right side, a student is raising his hand. Overall, the students look interested in the class.",
+  v:"classroom · blackboard · raise a hand · desk · take a class · interested"},
+ {id:"P-08",t:"식당 주방",k:"kitchen",
+  a:"This picture was taken in a kitchen. I can see two people in this picture. The most noticeable person is the man wearing a white uniform. He is cooking something on the stove. On the right side, another person is preparing vegetables. In the background, I can see shelves with pots and pans. Overall, they look very busy.",
+  v:"kitchen · chef · stove · pot · pan · prepare · ingredient"}
+];
+
+var QA=[
+ {id:"S-01",t:"식당",i:"A marketing firm is doing research about restaurants in your area.",
+  q:["How often do you eat at restaurants, and who do you usually go with?","What type of food do you enjoy the most?","Some people prefer to cook at home rather than eat out. Which do you prefer, and why?"],
+  a:["I usually eat out about twice a week. Actually, I go with my coworkers for lunch. So it's a normal part of my week.","I enjoy Korean food the most. Actually, I really like spicy soup. So I eat it almost every week.","I'd say I prefer eating out. There are two reasons for that. First, it saves a lot of time after a long day at work. Second, I can try many different kinds of food. That's why I usually eat at restaurants."]},
+ {id:"S-02",t:"여행",i:"A travel magazine is doing research about travel habits.",
+  q:["When was the last time you traveled, and where did you go?","Do you prefer traveling in summer or in winter? Why?","Some people say a package tour is better than planning a trip yourself. Do you agree? Why or why not?"],
+  a:["The last time I traveled was last summer. I went to Busan with my family. It was a short trip, but I really enjoyed it.","I prefer traveling in summer. Actually, I like swimming and warm weather. So summer is the best season for me.","I'd say I prefer planning a trip myself. There are two reasons for that. First, I can visit the places I really want to see. Second, I can enjoy my own pace without rushing. That's why I don't usually book package tours."]},
+ {id:"S-03",t:"쇼핑",i:"A research company is asking about shopping habits.",
+  q:["How often do you go shopping, and where do you usually go?","Do you usually shop online or in stores?","What is the most important thing you consider when you buy clothes?"],
+  a:["I go shopping about once a month. I usually go to a department store near my house. So it's not very often.","I usually shop online. Actually, it's much more convenient and cheaper. So I rarely go to stores these days.","I'd say the price is the most important thing. There are two reasons for that. First, I want to save money for other things. Second, I don't need very expensive clothes for my daily life. That's why I always check the price first."]},
+ {id:"S-04",t:"운동",i:"A health magazine is doing research about exercise.",
+  q:["How often do you exercise, and what kind of exercise do you do?","Do you prefer exercising alone or with other people?","Some people say it is difficult to exercise regularly. What advice would you give them?"],
+  a:["I exercise about three times a week. I usually go jogging near my house. So it's a regular part of my routine.","I prefer exercising alone. Actually, I can focus better and go at my own pace. So I usually exercise by myself.","I'd say they should start with something small. There are two reasons for that. First, a short walk is much easier to continue every day. Second, people give up quickly when they set a big goal. That's why I always recommend starting small."]},
+ {id:"S-05",t:"영화",i:"A film company is doing research about movies.",
+  q:["When was the last time you watched a movie, and what was it about?","Do you prefer watching movies at home or at a theater?","What type of movie do you enjoy the most, and why?"],
+  a:["The last time I watched a movie was last weekend. It was an action movie about a police officer. I watched it at home.","I prefer watching movies at home. Actually, it's more comfortable and cheaper. So I usually watch them on my laptop.","I'd say I enjoy comedy movies the most. There are two reasons for that. First, they help me reduce stress after work. Second, I can watch them easily without thinking too much. That's why I choose comedies most of the time."]},
+ {id:"S-06",t:"음악",i:"A radio station is doing research about listening habits.",
+  q:["How often do you listen to music, and when do you usually listen to it?","What kind of music do you like the most?","Some people say listening to music helps them concentrate. Do you agree? Why or why not?"],
+  a:["I listen to music almost every day. I usually listen to it on my way to work. So it's part of my daily routine.","I like pop music the most. Actually, the melodies are easy to follow. So I listen to it very often.","I'd say I agree with that. There are two reasons for that. First, music helps me block out noise around me. Second, it makes me feel relaxed while I work. That's why I always listen to music when I study."]},
+ {id:"S-07",t:"교통",i:"A city office is doing research about transportation.",
+  q:["How do you usually get to work or school, and how long does it take?","Do you use public transportation often?","What are the advantages of using public transportation in your city?"],
+  a:["I usually take the subway to work. It takes about forty minutes. So it's not too bad.","Yes, I do. Actually, I use the subway almost every day. So I rarely drive a car.","I'd say there are two main advantages. First, it saves a lot of money compared to driving. Second, it reduces traffic and pollution in the city. That's why I think public transportation is very useful."]},
+ {id:"S-08",t:"계절과 날씨",i:"A weather service is doing research about seasons.",
+  q:["What is the weather like in your city today?","Which season do you like the most, and why?","Does the weather affect your plans? Please explain."],
+  a:["It's sunny and warm today. Actually, it's a perfect day to go outside. So I'm planning to take a walk later.","I like fall the most. Actually, it's not too hot and not too cold. So it's the best season for me.","I'd say the weather affects my plans a lot. There are two reasons for that. First, I usually stay home when it rains. Second, I like outdoor activities, so I check the forecast every morning. That's why the weather is important to me."]},
+ {id:"S-09",t:"휴대폰",i:"A technology company is doing research about mobile phones.",
+  q:["How often do you use your mobile phone, and what do you use it for?","When did you buy your current phone?","Some people say people use their phones too much. Do you agree? Why or why not?"],
+  a:["I use my phone almost all day. I mostly use it for messages and watching videos. So it's a big part of my life.","I bought my current phone about two years ago. Actually, it still works well. So I don't plan to change it soon.","I'd say I agree with that. There are two reasons for that. First, many people look at their phones even while talking to others. Second, it makes people spend less time on real conversations. That's why I try to use my phone less."]},
+ {id:"S-10",t:"카페",i:"A coffee company is doing research about cafes.",
+  q:["How often do you visit a cafe, and who do you usually go with?","What do you usually order at a cafe?","What is the most important thing when you choose a cafe?"],
+  a:["I visit a cafe about three times a week. I usually go with my friends. So it's a normal thing for me.","I usually order an iced americano. Actually, I don't like sweet drinks. So I always choose coffee.","I'd say the atmosphere is the most important thing. There are two reasons for that. First, I often study or work at cafes, so it needs to be quiet. Second, a comfortable place helps me stay longer. That's why I always check the atmosphere first."]}
+];
+
+var DOCS=[
+ {id:"D-01",t:"Digital Marketing Workshop",s:"Friday, May 8 · Lakeview Training Center",
+  h:'<tr><th>Time</th><th>Session</th><th>Speaker</th><th>Room</th></tr>'+
+    '<tr><td class="num">9:00 – 9:30 A.M.</td><td>Registration</td><td>—</td><td>Lobby</td></tr>'+
+    '<tr><td class="num">9:30 – 10:30 A.M.</td><td>Understanding Your Customers</td><td>Grace Lim</td><td>Room 105</td></tr>'+
+    '<tr><td class="num">10:45 – 11:45 A.M.</td><td class="x">Email Marketing Basics</td><td class="x">Peter Sung</td><td class="flag">CANCELED</td></tr>'+
+    '<tr><td class="num">12:00 – 1:00 P.M.</td><td>Lunch</td><td>—</td><td>Cafeteria</td></tr>'+
+    '<tr><td class="num">1:00 – 2:00 P.M.</td><td>Social Media Strategy</td><td>Grace Lim</td><td>Room 107</td></tr>'+
+    '<tr><td class="num">2:15 – 3:15 P.M.</td><td>Measuring Your Results</td><td>Daniel Cho</td><td>Room 105</td></tr>',
+  q:["Hi, I'm planning to attend. What day is the workshop, and where is it held?","I'd like to attend the email marketing session at ten forty-five. Is it still available?","Could you tell me about all the sessions led by Grace Lim?"],
+  a:["The workshop is on Friday, May eighth. It will be held at the Lakeview Training Center.","Actually, that session has been canceled. Email Marketing Basics by Peter Sung is not available. So there is no session at ten forty-five.","Sure. There are two sessions led by Grace Lim. The first one is Understanding Your Customers, from nine thirty to ten thirty a.m. in Room one-oh-five. The second one is Social Media Strategy, from one to two p.m. in Room one-oh-seven. Those are the two sessions she is leading."]},
+ {id:"D-02",t:"New Employee Orientation",s:"Monday, July 6 · Headquarters, 4th Floor",
+  h:'<tr><th>Time</th><th>Activity</th><th>Leader</th><th>Location</th></tr>'+
+    '<tr><td class="num">8:30 – 9:00 A.M.</td><td>Welcome Breakfast</td><td>—</td><td>Break Room</td></tr>'+
+    '<tr><td class="num">9:00 – 10:00 A.M.</td><td>Company History and Values</td><td>Karen Diaz</td><td>Room 401</td></tr>'+
+    '<tr><td class="num">10:15 – 11:30 A.M.</td><td>Office Tour</td><td>Mark Feld</td><td>Start at Lobby</td></tr>'+
+    '<tr><td class="num">11:30 – 12:30 P.M.</td><td>Lunch with Team Leaders</td><td>—</td><td>Cafeteria</td></tr>'+
+    '<tr><td class="num">12:30 – 2:00 P.M.</td><td>Benefits and Payroll</td><td>Karen Diaz</td><td>Room 403</td></tr>'+
+    '<tr><td class="num">2:00 – 3:30 P.M.</td><td>Software Training</td><td>Mark Feld</td><td>Computer Lab</td></tr>',
+  q:["Hello, I'm starting next week. What day is the orientation, and what floor is it on?","I heard the office tour starts at ten o'clock. Is that correct?","I'd like to know about everything Karen Diaz is leading. Could you tell me?"],
+  a:["The orientation is on Monday, July sixth. It will be on the fourth floor of the headquarters.","Actually, that's not correct. The office tour starts at ten fifteen, not ten o'clock. It will start at the lobby.","Sure. Karen Diaz is leading two sessions. The first one is Company History and Values, from nine to ten a.m. in Room four-oh-one. The second one is Benefits and Payroll, from twelve thirty to two p.m. in Room four-oh-three. Those are the two sessions she is leading."]},
+ {id:"D-03",t:"Résumé — Nina Alvarez",s:"Applying for: Assistant Manager, Customer Service",
+  h:'<tr><th>Category</th><th>Details</th></tr>'+
+    '<tr><td>Education</td><td>Bell State University, B.A. in Communication, 2016</td></tr>'+
+    '<tr><td>Experience</td><td>2020 – present · Customer Service Team Leader, Orion Retail</td></tr>'+
+    '<tr><td></td><td>2017 – 2020 · Customer Service Representative, Vale Electronics</td></tr>'+
+    '<tr><td></td><td>2016 – 2017 · Sales Intern, Vale Electronics</td></tr>'+
+    '<tr><td>Skills</td><td>Fluent in Spanish · Team training · Data reporting</td></tr>'+
+    '<tr><td>Certification</td><td>Customer Service Management Certificate, 2021</td></tr>',
+  q:["Hi, I'm preparing for the interview. Where did she go to university, and what did she study?","I believe she is currently working at Vale Electronics. Is that right?","Could you tell me about all of her work experience at Vale Electronics?"],
+  a:["She went to Bell State University. She studied Communication and graduated in twenty sixteen.","Actually, that's not correct. She is currently working at Orion Retail as a Customer Service Team Leader. She worked at Vale Electronics before that.","Sure. She has two positions at Vale Electronics. First, she worked as a Sales Intern from twenty sixteen to twenty seventeen. Second, she worked as a Customer Service Representative from twenty seventeen to twenty twenty. Those are her two positions at that company."]},
+ {id:"D-04",t:"Two-Day Coastal Tour",s:"Departure: Saturday, June 14 · 8:00 A.M. from Central Station",
+  h:'<tr><th>Day</th><th>Time</th><th>Activity</th><th>Location</th></tr>'+
+    '<tr><td>Day 1</td><td class="num">8:00 A.M.</td><td>Depart by bus</td><td>Central Station</td></tr>'+
+    '<tr><td>Day 1</td><td class="num">11:00 A.M.</td><td>Harbor Boat Ride</td><td>Marine Port</td></tr>'+
+    '<tr><td>Day 1</td><td class="num">1:00 P.M.</td><td>Lunch — Seafood Restaurant</td><td>Blue Wave</td></tr>'+
+    '<tr><td>Day 1</td><td class="num">3:00 P.M.</td><td>Lighthouse Walking Tour</td><td>Cape Point</td></tr>'+
+    '<tr><td>Day 2</td><td class="num">9:00 A.M.</td><td>Fish Market Visit</td><td>Old Town</td></tr>'+
+    '<tr><td>Day 2</td><td class="num x">11:30 A.M.</td><td class="x">Museum Tour</td><td class="flag">MOVED TO 2:00 P.M.</td></tr>'+
+    '<tr><td>Day 2</td><td class="num">4:00 P.M.</td><td>Return to Central Station</td><td>—</td></tr>',
+  q:["Hi, I signed up for the tour. What time does it depart, and from where?","I have the museum tour written down for eleven thirty on the second day. Is that still right?","Could you tell me everything scheduled for the first day?"],
+  a:["The tour departs at eight a.m. on Saturday, June fourteenth. It leaves from Central Station.","Actually, that has changed. The museum tour has been moved to two p.m. on the second day. So please note the change.","Sure. There are three activities on the first day. First, the harbor boat ride at eleven a.m. at Marine Port. Second, lunch at one p.m. at the Blue Wave seafood restaurant. Third, the lighthouse walking tour at three p.m. at Cape Point. Those are all the activities for day one."]},
+ {id:"D-05",t:"Evening Language Classes — Fall Term",s:"Redwood Community College · Building B",
+  h:'<tr><th>Course</th><th>Day</th><th>Time</th><th>Instructor</th><th>Fee</th></tr>'+
+    '<tr><td>Beginner Spanish</td><td>Mon &amp; Wed</td><td class="num">6:00 – 7:30 P.M.</td><td>Luis Ortega</td><td class="num">$180</td></tr>'+
+    '<tr><td>Intermediate Spanish</td><td>Tue &amp; Thu</td><td class="num">6:00 – 7:30 P.M.</td><td>Luis Ortega</td><td class="num">$200</td></tr>'+
+    '<tr><td>Beginner French</td><td>Mon &amp; Wed</td><td class="num">7:45 – 9:15 P.M.</td><td>Claire Dubois</td><td class="num">$180</td></tr>'+
+    '<tr><td>Business English</td><td>Tue &amp; Thu</td><td class="num">7:45 – 9:15 P.M.</td><td>Sarah Kim</td><td class="num">$220</td></tr>',
+  q:["Hi, I'm interested in registering. Which building are the classes in, and what term is this?","I'd like to take Beginner French on Tuesday. Is that possible?","I'm interested in Spanish. Could you tell me about all the Spanish courses?"],
+  a:["The classes are in Building B at Redwood Community College. This is the fall term.","Actually, that's not possible. Beginner French meets on Monday and Wednesday, not Tuesday. It runs from seven forty-five to nine fifteen p.m.","Sure. There are two Spanish courses, both taught by Luis Ortega. The first one is Beginner Spanish, on Monday and Wednesday, from six to seven thirty p.m., and the fee is one hundred eighty dollars. The second one is Intermediate Spanish, on Tuesday and Thursday, at the same time, and the fee is two hundred dollars."]},
+ {id:"D-06",t:"Quarterly Planning Meeting",s:"Wednesday, October 22 · 10:00 A.M. – 12:30 P.M. · Conference Room A",
+  h:'<tr><th>Time</th><th>Agenda Item</th><th>Presenter</th></tr>'+
+    '<tr><td class="num">10:00 – 10:15 A.M.</td><td>Opening Remarks</td><td>Helen Park, Director</td></tr>'+
+    '<tr><td class="num">10:15 – 10:50 A.M.</td><td>Third Quarter Sales Report</td><td>Tony Reyes</td></tr>'+
+    '<tr><td class="num">10:50 – 11:20 A.M.</td><td>Budget Review</td><td>Tony Reyes</td></tr>'+
+    '<tr><td class="num">11:20 – 11:35 A.M.</td><td>Break</td><td>—</td></tr>'+
+    '<tr><td class="num">11:35 – 12:10 P.M.</td><td>New Product Timeline</td><td>Grace Wong</td></tr>'+
+    '<tr><td class="num">12:10 – 12:30 P.M.</td><td>Closing Discussion</td><td>Helen Park, Director</td></tr>',
+  q:["Hi, could you tell me what time the meeting starts and which room it's in?","I think Grace Wong is presenting the budget review. Is that correct?","Could you tell me about everything Tony Reyes is presenting?"],
+  a:["The meeting starts at ten a.m. on Wednesday, October twenty-second. It will be in Conference Room A.","Actually, that's not correct. The budget review is presented by Tony Reyes. Grace Wong is presenting the new product timeline.","Sure. Tony Reyes is presenting two items. The first one is the Third Quarter Sales Report, from ten fifteen to ten fifty a.m. The second one is the Budget Review, from ten fifty to eleven twenty a.m. Those are the two items he is presenting."]}
+];
+
+var OPS=[
+ {c:"회사·직장",q:"Do you agree that companies should allow employees to work from home?",r:"1, 2"},
+ {c:"회사·직장",q:"Which is better: working for a large company or a small company?",r:"4, 6"},
+ {c:"회사·직장",q:"Do you think companies should provide training programs for new employees?",r:"4, 6"},
+ {c:"회사·직장",q:"Which is more important when choosing a job: salary or job satisfaction?",r:"2, 4"},
+ {c:"회사·직장",q:"Do you agree that companies should have a casual dress code?",r:"2, 3"},
+ {c:"교육·학습",q:"Which is better for students: studying alone or studying in a group?",r:"5, 3"},
+ {c:"교육·학습",q:"Should students be required to learn a second language?",r:"4, 5"},
+ {c:"교육·학습",q:"Do you think online classes are as effective as in-person classes?",r:"1, 3"},
+ {c:"교육·학습",q:"Should schools give students less homework?",r:"2, 3"},
+ {c:"교육·학습",q:"Do you agree that students should start learning English at an early age?",r:"4, 5"},
+ {c:"기술·인터넷",q:"Do you agree that social media has a positive effect on people?",r:"5, 3"},
+ {c:"기술·인터넷",q:"What are the disadvantages of using smartphones too often?",r:"2, 5"},
+ {c:"기술·인터넷",q:"Do you think online news is more useful than newspapers?",r:"1, 3"},
+ {c:"기술·인터넷",q:"Do you agree that technology makes people's lives easier?",r:"1, 6"},
+ {c:"쇼핑·소비",q:"Do you think online shopping will replace traditional stores?",r:"1, 3"},
+ {c:"쇼핑·소비",q:"Is it better to buy a new product or a used one?",r:"1, 7"},
+ {c:"쇼핑·소비",q:"Do you agree that advertisements influence people too much?",r:"5, 7"},
+ {c:"쇼핑·소비",q:"What is the most important factor when buying an expensive product?",r:"7, 1"},
+ {c:"여행·여가",q:"Is it better to travel alone or with a group?",r:"3, 5"},
+ {c:"여행·여가",q:"Do you agree that traveling is the best way to learn about other cultures?",r:"4, 5"},
+ {c:"여행·여가",q:"What are the advantages of living in a big city?",r:"3, 6"},
+ {c:"여행·여가",q:"Do you think people should use their vacation days every year?",r:"2, 6"},
+ {c:"환경·건강",q:"Should cities invest more in public transportation?",r:"1, 7"},
+ {c:"환경·건강",q:"Do you agree that everyone should exercise regularly?",r:"2, 4"},
+ {c:"환경·건강",q:"Do you agree that people should recycle more?",r:"7, 6"},
+ {c:"환경·건강",q:"Should restaurants stop using disposable containers?",r:"7, 2"},
+ {c:"인간관계",q:"What advice would you give to someone starting a new job?",r:"4, 5"},
+ {c:"인간관계",q:"What are the benefits of spending time with family?",r:"2, 5"},
+ {c:"인간관계",q:"Do you agree that it is important to keep in touch with old friends?",r:"5, 2"},
+ {c:"인간관계",q:"What is the best way to make new friends as an adult?",r:"5, 3"}
+];
+
+/* ══════════ PROBLEM BANK RENDER ══════════ */
+var body=document.getElementById("probbody"), curSec="read";
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function arrows(s){ return esc(s).replace(/↗/g,'<span class="up">↗</span>').replace(/↘/g,'<span class="dn">↘</span>'); }
+function tbtn(pid,label){ return '<button class="btn ghost sm" data-go="'+pid+'">'+label+'</button>'; }
+function ansBox(inner){ return '<div class="ans"><span class="lab">모범답안</span>'+inner+'</div>'; }
+function revealBtn(){ return '<button class="btn sm" data-rev="1">모범답안 보기</button>'; }
+
+function renderBank(){
+  var h="";
+  if(curSec==="read"){
+    READ.forEach(function(d){
+      h+='<div class="card" id="c-'+d.id+'">'+
+         '<div class="qhd"><h3 style="margin:0"><span class="qid">'+d.id+'</span> &nbsp;'+d.t+'</h3>'+
+         '<div class="qact">'+tbtn("q12","타이머 45″/45″")+'</div></div>'+
+         '<p class="passage">'+arrows(d.x)+'</p>'+
+         '<ul class="tight" style="margin-top:14px">'+d.c.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul>'+
+         '</div>';
+    });
+  }else if(curSec==="pic"){
+    PICS.forEach(function(d){
+      h+='<div class="card" id="c-'+d.id+'">'+
+         '<div class="qhd"><h3 style="margin:0"><span class="qid">'+d.id+'</span> &nbsp;'+d.t+'</h3>'+
+         '<div class="qact">'+revealBtn()+tbtn("q34","타이머 45″/30″")+'</div></div>'+
+         '<div class="scene">'+SCENE[d.k]()+'</div>'+
+         '<p class="sub" style="margin-top:12px">템플릿 5문장으로 30초를 채우세요 — 장소 → 인원 → 주인공 동작 → 배경 → 마무리.</p>'+
+         ansBox('<p class="en">'+esc(d.a)+'</p><p><span class="lab">어휘</span><span class="mono" style="font-size:.8rem">'+esc(d.v)+'</span></p>')+
+         '</div>';
+    });
+  }else if(curSec==="qa"){
+    QA.forEach(function(d){
+      h+='<div class="card" id="c-'+d.id+'">'+
+         '<div class="qhd"><h3 style="margin:0"><span class="qid">'+d.id+'</span> &nbsp;'+d.t+'</h3>'+
+         '<div class="qact">'+revealBtn()+tbtn("q56","Q5·6 15″")+tbtn("q7","Q7 30″")+'</div></div>'+
+         '<p class="sub" style="margin-bottom:14px"><em>'+esc(d.i)+'</em></p>'+
+         '<p class="qline"><b>Q5</b>'+esc(d.q[0])+'</p>'+
+         '<p class="qline"><b>Q6</b>'+esc(d.q[1])+'</p>'+
+         '<p class="qline"><b>Q7</b>'+esc(d.q[2])+'</p>'+
+         ansBox('<p class="en"><b>Q5</b> '+esc(d.a[0])+'</p><p class="en"><b>Q6</b> '+esc(d.a[1])+'</p><p class="en"><b>Q7</b> '+esc(d.a[2])+'</p>')+
+         '</div>';
+    });
+  }else if(curSec==="doc"){
+    DOCS.forEach(function(d){
+      h+='<div class="card" id="c-'+d.id+'">'+
+         '<div class="qhd"><h3 style="margin:0"><span class="qid">'+d.id+'</span> &nbsp;'+esc(d.t)+'</h3>'+
+         '<div class="qact">'+revealBtn()+tbtn("doc","자료읽기 45″")+tbtn("q89","Q8·9 15″")+tbtn("q10","Q10 30″")+'</div></div>'+
+         '<p class="sub" style="margin-bottom:12px">'+esc(d.s)+'</p>'+
+         '<div class="scroll"><table class="dtab">'+d.h+'</table></div>'+
+         '<p class="qline"><b>Q8</b>'+esc(d.q[0])+'</p>'+
+         '<p class="qline"><b>Q9</b>'+esc(d.q[1])+'</p>'+
+         '<p class="qline"><b>Q10</b>'+esc(d.q[2])+'</p>'+
+         ansBox('<p class="en"><b>Q8</b> '+esc(d.a[0])+'</p><p class="en"><b>Q9</b> '+esc(d.a[1])+'</p><p class="en"><b>Q10</b> '+esc(d.a[2])+'</p>')+
+         '</div>';
+    });
+  }else{
+    h+='<div class="card"><div class="qhd"><h3 style="margin:0">Q11 의견 제시 30문항</h3>'+
+       '<div class="qact">'+tbtn("q11","타이머 45″/60″")+'</div></div>'+
+       '<p class="sub" style="margin-bottom:14px">오른쪽 숫자는 쓰기 좋은 <strong>만능 이유 번호</strong>입니다. Q11 뱅크 탭에서 문장을 확인하세요.</p>'+
+       '<div class="oplist">';
+    OPS.forEach(function(d,i){
+      h+='<div class="op" id="c-OP'+(i+1)+'"><span class="n">'+(i+1)+'</span><span class="q">'+esc(d.q)+'</span><span class="r">'+d.r+'</span></div>';
+    });
+    h+='</div></div>';
+  }
+  body.innerHTML=h;
+}
+[].slice.call(document.querySelectorAll("#probnav .snb")).forEach(function(b){
+  b.addEventListener("click",function(){
+    curSec=b.dataset.s;
+    [].slice.call(document.querySelectorAll("#probnav .snb")).forEach(function(o){
+      o.setAttribute("aria-pressed", o===b?"true":"false");
+    });
+    renderBank();
+  });
+});
+body.addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.rev){
+    var box=b.closest(".card").querySelector(".ans");
+    var on=box.classList.toggle("show");
+    b.textContent = on?"모범답안 숨기기":"모범답안 보기";
+  }
+  if(b.dataset.go){
+    var pid=b.dataset.go, pr=null;
+    PRESETS.forEach(function(x){ if(x.id===pid) pr=x; });
+    if(pr){ document.getElementById("t-timer").click(); select(pr); window.scrollTo({top:0,behavior:"smooth"}); }
+  }
+});
+document.getElementById("pick").addEventListener("click",function(){
+  var pool = curSec==="read"?READ : curSec==="pic"?PICS : curSec==="qa"?QA : curSec==="doc"?DOCS : OPS;
+  var i=Math.floor(Math.random()*pool.length);
+  var id = curSec==="op" ? "OP"+(i+1) : pool[i].id;
+  var el=document.getElementById("c-"+id);
+  if(el){
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+    el.classList.remove("hl"); void el.offsetWidth; el.classList.add("hl");
+    document.getElementById("picknote").textContent = id+" 뽑음 — 준비 시간부터 실전처럼";
+  }
+});
+renderBank();
 
 paintPlan(); paintReps(); paintReadout(); render();
 })();
